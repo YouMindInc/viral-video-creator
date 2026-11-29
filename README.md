@@ -174,6 +174,30 @@ pnpm align:subtitles \
 
 也可以在 `pnpm generate:editorial-explainer` 的字幕欄直接提供 `.txt`。產生器會使用轉出的 SRT，並把 SRT 和逐字 JSON 保存到本次輸出資料夾。預設語言是 `Chinese`，可加 `--align-language English` 等語言名稱。
 
+## 用 TTS 產生旁白
+
+`tools/tts` 在 Apple Silicon 上用 MLX 跑 Qwen3-TTS 1.7B，有兩種聲音來源：
+
+- **複製聲音（`--ref-audio`）：** 用 Base 模型。給一段 5–15 秒的參考錄音和它的逐字稿：逐字稿可用 `--ref-text` 傳入，或放在同名 `.txt`。
+- **描述聲音（`--instruct`）：** 用 VoiceDesign 模型，用一句話描述想要的聲音。
+
+工具和對齊工具共用同一個 MLX 環境，先執行 `pnpm setup:aligner`。模型固定 revision，已在 Hugging Face 快取（`~/.cache/huggingface`）裡就直接用；沒有的話，第一次使用時下載，每個約 3.8 GB。
+
+```sh
+# 描述聲音
+pnpm tts --instruct "年輕女性，語速偏快，充滿活力的短影音旁白" --language chinese \
+  --text "別再為這六個 App 付錢了。" --output renders/line.wav
+
+# 複製聲音，一次產生多句（模型只載入一次）
+pnpm tts --jobs /絕對路徑/旁白.json --ref-audio /絕對路徑/我的聲音.wav --language chinese --seed 1
+```
+
+`--jobs` 是 `[{ "text": "…", "output": "01.wav" }, …]`。每句也可以各自帶 `ref_audio`、`ref_text`、`instruct`、`language`，路徑相對於 JSON 檔。同一批只能全部複製聲音，或全部用文字描述聲音。
+
+- **語言：** `auto`、`chinese`、`english`、`japanese`、`korean`、`german`、`french`、`russian`、`portuguese`、`spanish`、`italian`。模型沒有台灣口音的語言選項；要台灣腔，用台灣口音的參考錄音複製。
+- **輸出：** 24 kHz 單聲道，副檔名決定格式（`.wav`、`.mp3`、`.flac`）。
+- **重跑：** 一句念到 `--max-seconds`（預設 30 秒）通常代表模型在亂念，會自動重抽最多 `--tries` 次（預設 3）。`--seed` 讓結果可重現。
+
 ## 常用指令
 
 | 指令 | 用途 |
