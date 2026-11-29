@@ -37,6 +37,9 @@ test('fresh setup orders prerequisites before environments, models, and Chrome',
   assert.equal(plan.issues.length, 0);
   assert.ok(!planSetup(state).steps.some(s => s.id === 'whisper-model'));
   assert.ok(!planSetup(state, { sam2Only: true }).steps.some(s => ['node', 'chrome'].includes(s.id)));
+  const installOnly = planSetup({ ...state, samModel: null, whisperModel: null }, { withWhisper: true, skipModels: true });
+  assert.ok(installOnly.steps[0].formulas.includes('whisper.cpp'));
+  assert.ok(!installOnly.steps.some(s => s.id.endsWith('-model')));
 });
 
 test('complete manifests with missing or corrupted weights are detected by their actual bytes', t => {
@@ -56,6 +59,7 @@ test('downloads use isolated hf, immutable revisions, and only requested files',
   const revision = 'a'.repeat(40);
   const args = hfDownloadArgs('apple/coreml-sam2-small', revision, '/folder with spaces', ['part/weights.bin']);
   assert.deepEqual(args.slice(0, 6), ['tool', 'run', '--from', 'huggingface-hub==1.13.0', '--python', '3.12']);
+  assert.deepEqual(args.slice(6, 10), ['--with', 'typer==0.25.1', '--with', 'click==8.3.3']);
   assert.equal(args[args.indexOf('--revision') + 1], revision);
   assert.equal(args[args.indexOf('--local-dir') + 1], '/folder with spaces');
   assert.ok(!args.includes('--force-download'), 'missing files retain download/cache resume behavior');
@@ -111,6 +115,8 @@ test('environment recreation preserves the old directory and restores it on fail
 test('invalid options fail before setup starts', async () => {
   await assert.rejects(main(['--whisper']), /Unknown option/);
   await assert.rejects(main(['--sam2-only', '--with-whisper']), /full setup/);
+  await assert.rejects(main(['--download', 'unknown']), /Unknown model/);
+  await assert.rejects(main(['--download', 'default', '--from', '/weights']), /download:aligner/);
 });
 
 test('concurrent installers are blocked and a completed installer releases its lock', t => {

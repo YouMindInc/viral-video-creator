@@ -21,11 +21,12 @@ const help = `使用方式：pnpm generate:editorial-explainer [選項]
   --current        直接使用目前 template.json，不詢問素材
   --prepare-only   只匯入素材與建置，不執行 SAM2 或輸出影片
   --quality        standard（預設）、draft 或 high
+  --align-language .txt 逐字稿的對齊語言，預設為 Chinese
   --no-open        完成後不自動開啟影片或 SAM2 抽樣圖
   --help           顯示說明
 
 新人物會先顯示 SAM2 抽樣圖，確認輪廓後繼續。已處理的人物會直接重用。
-字幕可輸入 SRT 路徑、auto（本機 Whisper）或 none；同一支人物可用 keep。
+字幕可輸入 SRT 路徑、TXT 逐字稿、auto（本機 Whisper）或 none。同一支人物可用 keep。
 `;
 
 export function materialPath(value, cwd = process.env.INIT_CWD || process.cwd()) {
@@ -89,7 +90,7 @@ export async function collectMaterials(questions, base = readConfig()) {
     await questions.ask('5/8 標題第二行（- 清空）', base.headline[1] || '', textField(100))
   ];
   config.visual.label = await questions.ask('6/8 上方內容標籤（- 清空）', base.visual.label, textField(300));
-  const captions = await questions.ask('7/8 字幕：SRT 路徑 / auto 自動辨識 / none 無字幕' + (samePerson ? ' / keep 沿用' : ''),
+  const captions = await questions.ask('7/8 字幕：SRT 路徑 / TXT 逐字稿 / auto 自動辨識 / none 無字幕' + (samePerson ? ' / keep 沿用' : ''),
     samePerson ? 'keep' : person.info.hasAudio && hasWhisper() ? 'auto' : 'none', value => {
       const mode = value.toLowerCase();
       if (mode === 'keep') { if (!samePerson) throw new Error('換了人物錄影，請提供新字幕或選 auto / none。'); return { mode }; }
@@ -100,7 +101,12 @@ export async function collectMaterials(questions, base = readConfig()) {
         return { mode };
       }
       const file = materialPath(value);
-      if (path.extname(file).toLowerCase() !== '.srt' || fs.statSync(file).size > 2 * 1024 * 1024) throw new Error('請提供小於 2MB 的 SRT 字幕。');
+      const extension = path.extname(file).toLowerCase();
+      if (extension === '.txt') {
+        if (!person.info.hasAudio) throw new Error('TXT 逐字稿需要有音軌的人物影片。');
+        return { mode: 'align', file };
+      }
+      if (extension !== '.srt' || fs.statSync(file).size > 2 * 1024 * 1024) throw new Error('請提供小於 2MB 的 SRT 字幕或 TXT 逐字稿。');
       if (!parseSrt(fs.readFileSync(file, 'utf8'), person.info.seconds).length) throw new Error('SRT 在人物影片時間內沒有有效字幕。');
       return { mode: 'file', file };
     });
@@ -195,7 +201,8 @@ export function verifyOutput(file, expected) {
 export async function main(argv = process.argv.slice(2)) {
   const { values: options } = parseArgs({ args: argv.filter(arg => arg !== '--'), options: {
     help: { type: 'boolean' }, current: { type: 'boolean' }, 'prepare-only': { type: 'boolean' },
-    'no-open': { type: 'boolean' }, quality: { type: 'string', default: 'standard' }
+    'no-open': { type: 'boolean' }, quality: { type: 'string', default: 'standard' },
+    'align-language': { type: 'string', default: 'Chinese' }
   } });
   if (options.help) { console.log(help); return; }
   if (!['standard', 'draft', 'high'].includes(options.quality)) throw new Error('--quality 請使用 standard、draft 或 high。');
@@ -230,6 +237,16 @@ export async function main(argv = process.argv.slice(2)) {
       if (!config.visual.video || digest(materials.visual.file) !== digest(asset(config.visual.video))) config.visual.poster = '';
       config.visual.video = importMaterial(materials.visual.file, 'visual');
       if (materials.captions.mode === 'file') config.captions = importMaterial(materials.captions.file, 'captions');
+      if (materials.captions.mode === 'align') {
+        status('1/5 使用本機 Qwen3 ForcedAligner 對齊逐字稿');
+        const srt = path.join(runDir, 'captions.srt');
+        await run(process.execPath, [
+          path.join(repo, 'scripts/align-subtitles.mjs'), '--media', asset(config.persona.source),
+          '--transcript', materials.captions.file, '--language', options['align-language'], '--output', srt
+        ]);
+        if (!parseSrt(fs.readFileSync(srt, 'utf8'), materials.person.info.seconds).length) throw new Error('對齊後的 SRT 沒有有效字幕。');
+        config.captions = importMaterial(srt, 'captions');
+      }
       if (materials.captions.mode === 'auto') {
         status('1/5 使用本機 Whisper 產生字幕（不需下載模型）');
         const wav = path.join(runDir, 'speech.wav'), prefix = path.join(runDir, 'captions');

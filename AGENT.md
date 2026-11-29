@@ -69,7 +69,7 @@ Send this in the user's language. The Chinese version matches the README.
 > 3. **品牌名稱**。
 > 4. **標題**：1–2 行，每行約 12 個中文字或 24 個英文字母。
 > 5. **短標籤**：例如「ANIMATION TOOLKIT」。
-> 6. **字幕檔 `.srt`**：沒有的話我會自動辨識語音產生字幕。
+> 6. **字幕檔 `.srt` 或逐字稿 `.txt`**。只有錄音時，可自動辨識語音產生字幕。
 > 7. **人物樣式**：去背凸出圓角框（預設），或原片裁切。
 >
 > 檔案可以直接拖進對話框，或告訴我放在哪個資料夾。
@@ -89,7 +89,7 @@ Send this in the user's language. The Chinese version matches the README.
 > 3. **Brand name.**
 > 4. **Headline:** 1–2 lines, about 24 Latin letters (12 CJK characters) per line.
 > 5. **Short label**, e.g. "ANIMATION TOOLKIT".
-> 6. **Subtitles (`.srt`).** Otherwise I'll transcribe the speech automatically.
+> 6. **Subtitles (`.srt`) or a transcript (`.txt`).** If you only have a recording, I can transcribe the speech.
 > 7. **Person style:** cut-out popping out of a rounded card (default), or a plain crop.
 >
 > Drag the files into the chat, or tell me which folder they're in.
@@ -144,7 +144,7 @@ this order, one per line. An empty line keeps the current value; `-` clears a te
 | 4 | headline line 1 | text |
 | 5 | headline line 2 | text, or `-` for none |
 | 6 | content label | text or `-` |
-| 7 | subtitles | absolute `.srt` path, `auto`, `none`, or `keep` (only if the person video is unchanged) |
+| 7 | subtitles | absolute `.srt` or `.txt` path, `auto`, `none`, or `keep` (only if the person video is unchanged) |
 | 8 | person style | `sam2` or `original` |
 
 ```bash
@@ -157,6 +157,8 @@ printf '%s\n' "/abs/person.mp4" "/abs/top.mp4" "TIAN EXPLAINS" "From one multipl
   it is this job's `$RUN` folder.
 - **A rejected answer** prints the reason and asks again. That question then eats the next piped line, so the
   run ends with `輸入已結束，已停止。`. Read the message above it, fix that answer, and rerun.
+
+For a `.txt` transcript, check `pnpm setup:aligner --check` and `pnpm download:aligner --check` before importing. Run the corresponding command when the environment or model files are missing. Each transcript line becomes a subtitle cue, with Chinese as the default alignment language. Pass `--align-language English` for English audio. The run directory receives `captions.srt` and `captions.words.json`.
 
 **2.3 Make the preview.**
 At this point the person still shows as a plain crop, because the cutout comes in 2.4.

@@ -148,6 +148,32 @@ pnpm setup:editorial-explainer --dry-run --with-whisper
 
 SAM2 模型內容雜湊列於 `tools/sam2/model-files.sha256.json`，字幕模型資訊列於 `scripts/whisper-model.json`。虛擬環境、模型權重、Node 依賴及大型中間輸出被 Git 忽略；程式、說明、鎖定檔、模型來源／雜湊及範例素材則納入版本控制。`clean:editorial-explainer` 會保留這些安裝項目。
 
+## 用逐字稿產生字幕
+
+Qwen3 ForcedAligner 在 Apple Silicon 上用 MLX 對齊音檔或影片與 UTF-8 逐字稿。逐字稿每一行對應一段字幕。支援中英混合語音，單次可對齊最多 5 分鐘。
+
+| 指令 | 用途 |
+| --- | --- |
+| `pnpm setup:aligner` | 安裝對齊用的 Python 環境、uv 與 FFmpeg |
+| `pnpm download` | 下載並驗證 SAM2 和 Qwen3 8-bit 對齊模型 |
+| `pnpm download:aligner` | 只下載 Qwen3 8-bit 對齊模型，約 1.28 GB |
+| `pnpm download:sam2` | 只下載 SAM2 Core ML 模型 |
+| `pnpm download:whisper` | 只下載 Whisper 語音辨識模型 |
+
+下載指令可加 `--dry-run` 列出待下載或修復的檔案，或加 `--check` 驗證本機權重。要分階段設定 editorial-explainer，可先執行 `pnpm setup:editorial-explainer --skip-models`，再選擇下載需要的模型。已有相同 revision 的模型資料夾時，可用 `pnpm download:aligner --from /絕對路徑/模型資料夾` 匯入並驗證。對齊權重放在 `.cache/models/qwen3-forced-aligner-8bit/`。
+
+```sh
+pnpm align:subtitles \
+  --media "/絕對路徑/旁白.mp4" \
+  --transcript "/絕對路徑/逐字稿.txt" \
+  --language Chinese \
+  --output renders/captions.srt
+```
+
+指令會輸出 `captions.srt` 和同名的 `captions.words.json`。JSON 採 HyperFrames 的 `text`、`start`、`end` 格式，時間單位是秒。逐字 JSON 裡的零長度區間會在終端機提示，方便核對。
+
+也可以在 `pnpm generate:editorial-explainer` 的字幕欄直接提供 `.txt`。產生器會使用轉出的 SRT，並把 SRT 和逐字 JSON 保存到本次輸出資料夾。預設語言是 `Chinese`，可加 `--align-language English` 等語言名稱。
+
 ## 常用指令
 
 | 指令 | 用途 |

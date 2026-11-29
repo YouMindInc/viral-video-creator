@@ -55,6 +55,17 @@ test('A new speaker cannot keep old captions; invalid answers retry without savi
   } finally { q.close(); }
 });
 
+test('A TXT transcript selects local alignment through the subtitle prompt', async () => {
+  const transcript = path.join(temp, '逐字稿.txt');
+  fs.writeFileSync(transcript, 'Hello world.\n');
+  const { q } = questions(['', '', '', '', '', '', transcript, 'original']);
+  try {
+    const plan = await collectMaterials(q, base);
+    assert.deepEqual(plan.captions, { mode: 'align', file: transcript });
+    assert.equal(plan.config.captions, '');
+  } finally { q.close(); }
+});
+
 test('EOF cancels promptly and leaves the active composition untouched', async () => {
   const before = digest(path.join(root, 'index.html'));
   const { q } = questions(['']);
