@@ -25,6 +25,7 @@
     "clean:editorial-explainer": "node templates/editorial-explainer/scripts/clean.mjs",
     "dev:editorial-explainer": "node templates/editorial-explainer/scripts/template-editor.mjs",
     "preview:editorial-explainer": "node templates/editorial-explainer/scripts/hyperframes-project.mjs start",
+    "preview:all": "node scripts/preview-all.mjs",
     "build:editorial-explainer": "pnpm --filter @viral-video-creator/editorial-explainer build",
     "render:editorial-explainer": "pnpm --filter @viral-video-creator/editorial-explainer render",
     "check:editorial-explainer": "pnpm --filter @viral-video-creator/editorial-explainer check",

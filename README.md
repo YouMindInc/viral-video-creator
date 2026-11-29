@@ -208,6 +208,7 @@ pnpm tts --jobs /絕對路徑/旁白.json --ref-audio /絕對路徑/我的聲音
 | `pnpm clean:editorial-explainer` | 清除暫存；可加 `--prepared`、`--renders` 或 `--dry-run` |
 | `pnpm dev:editorial-explainer` | 開啟素材設定頁與 HyperFrames |
 | `pnpm preview:editorial-explainer` | 只開啟 HyperFrames 預覽 |
+| `pnpm preview:all` | 建置全部模板，並在背景一次開啟所有預覽；可加 `--no-build`、`--no-open`，`--stop` 全部關閉 |
 | `pnpm build:editorial-explainer` | 依設定重新產生 composition |
 | `pnpm sam2:test` | 先產生五張人物去背抽樣圖 |
 | `pnpm sam2:prepare` | 看過抽樣後產生完整透明人物圖層 |
