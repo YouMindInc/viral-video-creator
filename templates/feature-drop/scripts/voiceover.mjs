@@ -1,4 +1,4 @@
-// Voice-over engine shared by the voice-driven templates (swap-list, feature-drop; keep the two copies identical).
+// Voice-over engine shared by the voice-driven templates (swap-list, feature-drop, prompt-anthem; keep the copies identical).
 // Every spoken line becomes a cached macOS text-to-speech clip (or the user's own recording). Lines are laid end to end,
 // captions reveal word by word in step with them, and voice, sound effects and optional music are mixed into one track.
 import { spawnSync } from 'node:child_process';
@@ -110,7 +110,9 @@ export function mixdown(narration, duration, { sfx = true, music = {} } = {}) {
   const relative = 'assets/voice/mix-' + hash([parts.map(p => [p.file, stamp(p.file), p.at.toFixed(3), p.volume]), duration.toFixed(3), music.file ? [music.file, stamp(music.file), music.volume] : null]) + '.m4a';
   const target = path.join(root, relative);
   if (fs.existsSync(target)) return relative;
-  const args = ['-v', 'error', '-y'], chains = [], labels = [];
+  // Every input and the padding are bounded (-t, apad=whole_dur): with an endless stream in the graph, ffmpeg 8
+  // can keep spinning after the mix is written and ignore SIGTERM.
+  const args = ['-nostdin', '-v', 'error', '-y'], chains = [], labels = [];
   parts.forEach((p, i) => {
     args.push('-i', asset(root, p.file));
     const ms = Math.max(0, Math.round(p.at * 1000));
@@ -118,14 +120,15 @@ export function mixdown(narration, duration, { sfx = true, music = {} } = {}) {
     labels.push(`[a${i}]`);
   });
   if (music.file) {
-    args.push('-stream_loop', '-1', '-i', asset(root, music.file));
+    // Cap the endless loop at the mix length: an unbounded looped input can keep ffmpeg spinning after the mix is done.
+    args.push('-stream_loop', '-1', '-t', duration.toFixed(3), '-i', asset(root, music.file));
     const fade = Math.max(0, duration - 1.2).toFixed(3);
     chains.push(`[${parts.length}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${duration.toFixed(3)},volume=${music.volume},afade=t=out:st=${fade}:d=1.2[m]`);
     labels.push('[m]');
   }
-  chains.push(`${labels.join('')}amix=inputs=${labels.length}:normalize=0:dropout_transition=0,alimiter=limit=0.95,apad,atrim=0:${duration.toFixed(3)}[out]`);
+  chains.push(`${labels.join('')}amix=inputs=${labels.length}:normalize=0:dropout_transition=0,alimiter=limit=0.95,apad=whole_dur=${duration.toFixed(3)},atrim=0:${duration.toFixed(3)}[out]`);
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  const result = spawnSync('ffmpeg', [...args, '-filter_complex', chains.join(';'), '-map', '[out]', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', target + '.tmp.m4a'], { encoding: 'utf8' });
+  const result = spawnSync('ffmpeg', [...args, '-filter_complex', chains.join(';'), '-map', '[out]', '-t', duration.toFixed(3), '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', target + '.tmp.m4a'], { encoding: 'utf8' });
   if (result.error || result.status !== 0) throw new Error('ffmpeg could not mix the soundtrack. ' + (result.stderr || ''));
   fs.renameSync(target + '.tmp.m4a', target);
   return relative;

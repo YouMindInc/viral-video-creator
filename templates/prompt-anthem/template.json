@@ -1,0 +1,62 @@
+{
+  "brand": { "name": "Viral Video Creator", "mark": "" },
+  "voice": { "speaker": "Samantha", "rate": 165, "gap": 0.28, "volume": 1 },
+  "music": { "file": "", "volume": 0.14, "bed": true },
+  "sfx": true,
+  "captions": false,
+  "scenes": [
+    {
+      "type": "intro", "word": "Y{o}u", "whisper": "Just You", "left": "Making", "right": "Your Video",
+      "prompt": "Make a 40-second launch video for my app: a calm voice-over, prompt boxes that type themselves, my screenshots in floating windows, and the logo at the end.",
+      "say": ["You.", "Just you.", "Making your next video"]
+    },
+    {
+      "type": "montage", "each": 0.5,
+      "items": ["assets/sample/feature-drop.jpg", "assets/sample/swap-list.jpg", "assets/sample/prompt-recipe.jpg", "assets/sample/feature-panel.jpg"]
+    },
+    { "type": "logo", "say": "with Viral Video Creator." },
+    {
+      "type": "prompt", "media": "assets/sample/lineup.jpg",
+      "prompt": "Turn my product notes into a faceless launch video with numbered feature panels, a calm voice-over and a comment keyword at the end.",
+      "say": "Say what you want, and watch it render."
+    },
+    {
+      "type": "suggest", "time": "10:41 AM", "pick": 1, "media": "assets/sample/trio.jpg",
+      "items": [{ "title": "Add captions", "sub": "word by word" }, { "title": "Swap the voice", "sub": "any macOS voice" }, { "title": "Go vertical", "sub": "1080 × 1920" }],
+      "say": "Every idea sparks the next one."
+    },
+    {
+      "type": "canvas",
+      "tiles": ["assets/sample/feature-panel.jpg", "assets/sample/swap-list.jpg", "assets/sample/prompt-recipe.jpg", "assets/sample/lineup.jpg", "assets/sample/feature-drop.jpg"],
+      "prompts": ["Add a hook", "Add a countdown", "Add an end card"],
+      "say": "Scene by scene, it comes together."
+    },
+    {
+      "type": "connect", "lead": "Please connect to",
+      "tools": [{ "name": "Whisper", "color": "#5B5BD6" }, { "name": "SAM2", "color": "#2F9E6E" }],
+      "app": { "name": "Viral Video Creator", "color": "#F26B3A" },
+      "say": ["Need your tools? Plug them in.", "They just fit."]
+    },
+    {
+      "type": "screen", "media": "assets/sample/lineup.jpg", "after": "assets/sample/trio.jpg",
+      "prompt": "Add a voice-over that explains every scene", "zoom": { "x": 0.5, "y": 0.45, "scale": 1.5 },
+      "say": ["Then take it further.", "Smarter. Sharper."]
+    },
+    {
+      "type": "restyle", "word": "Style.", "media": "assets/sample/feature-drop.jpg",
+      "chips": ["Hook", "Countdown", "End card"],
+      "prompts": ["Make it loud and retro", "Now bright and friendly"],
+      "say": ["Make the look your own.", "Bold or quiet."]
+    },
+    {
+      "type": "type", "text": "Make a launch video", "media": "assets/sample/swap-list.jpg",
+      "say": ["New idea at 2 a.m.?", "Of course.", "Keep making."]
+    },
+    {
+      "type": "montage", "each": 0.8,
+      "items": ["assets/sample/trio.jpg", "assets/sample/prompt-recipe.jpg", "assets/sample/lineup.jpg"],
+      "say": ["Then you look back. I made that?", "Yes. You did."]
+    },
+    { "type": "outro", "tagline": "Make it your way.", "say": ["Viral Video Creator.", "Make it your way."] }
+  ]
+}

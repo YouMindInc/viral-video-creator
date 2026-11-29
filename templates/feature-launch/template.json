@@ -1,0 +1,517 @@
+{
+  "brand": {
+    "tag": "YouMind 新功能"
+  },
+  "music": {
+    "file": "",
+    "volume": 1,
+    "bed": true
+  },
+  "home": {
+    "greeting": "有什么我可以帮你的？",
+    "tabs": [
+      "灵感",
+      "首页"
+    ],
+    "placeholder": "描述任务或问任何问题",
+    "mode": "自动"
+  },
+  "scenes": [
+    {
+      "type": "hook",
+      "duration": 3.3,
+      "question": "观众想看什么？买家在抱怨什么？同行在投什么广告？",
+      "title": "答案都散在各个平台里",
+      "cards": [
+        {
+          "media": "assets/sample/hook-1.jpg",
+          "platform": "xiaohongshu"
+        },
+        {
+          "media": "assets/sample/hook-2.jpg",
+          "platform": "tiktok"
+        },
+        {
+          "media": "assets/sample/hook-3.jpg",
+          "platform": "bilibili"
+        },
+        {
+          "media": "assets/sample/hook-4.jpg",
+          "platform": "youtube"
+        },
+        {
+          "media": "assets/sample/hook-5.jpg",
+          "platform": "xiaohongshu"
+        },
+        {
+          "media": "assets/sample/hook-6.jpg",
+          "platform": "tiktok"
+        },
+        {
+          "media": "assets/sample/hook-7.jpg",
+          "platform": "bilibili"
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "duration": 1.1,
+      "title": "社交媒体连接器",
+      "platforms": [
+        "youtube",
+        "tiktok",
+        "instagram",
+        "x",
+        "threads",
+        "reddit",
+        "linkedin",
+        "xiaohongshu",
+        "douyin",
+        "bilibili"
+      ]
+    },
+    {
+      "type": "demo",
+      "duration": 10.9,
+      "query": "看看 YouTube 评论区：观众还想看什么？",
+      "platform": "youtube",
+      "tint": [
+        "#F5C4CA",
+        "#F5E2D2"
+      ],
+      "steps": [
+        "查找高播放旅行打包视频",
+        "读取热门评论",
+        "核对续集需求"
+      ],
+      "elapsed": "55s",
+      "menu": {
+        "items": [
+          "从文件添加",
+          "从 YouMind 添加",
+          "使用浏览器",
+          "添加连接器"
+        ],
+        "connector": "社交媒体",
+        "connectors": [
+          "flomo",
+          "Readwise",
+          "Gmail",
+          "YouTube",
+          "X",
+          "Feishu",
+          "金融数据"
+        ],
+        "manage": "管理连接器"
+      },
+      "result": {
+        "kind": "comments",
+        "video": {
+          "media": "assets/sample/yt-thumb.jpg",
+          "title": "I Finally Built My DREAM One-Bag Travel Setup",
+          "channel": "Away Together w/ Nik and Allie",
+          "views": 66.6
+        },
+        "label": "热门评论",
+        "comments": [
+          {
+            "handle": "@TheJvillafranco",
+            "likes": 317,
+            "quote": "“she wants to see a packing like this {done by a woman} to see what she would pack for a trip like this.”",
+            "translation": "她想看一位女性以同样的方式打包，看看这样的旅行会带什么。"
+          },
+          {
+            "handle": "@dotanmartin6993",
+            "likes": 137,
+            "quote": "“Can your wife make the same kind of video {for women}? Very interested to see her version and learn.”",
+            "translation": "能请你的妻子做一期同类型的女性版视频吗？很想看看并学习她的版本。"
+          }
+        ],
+        "note": "还有观众提到：衣物可以精简，但护发和护肤品很难减重",
+        "pick": "观众点名想看：女性版",
+        "brief": {
+          "label": "续集选题",
+          "meta": "根据 2 条高赞评论",
+          "title": "《女性版三周旅行单包挑战：衣服、洗护和电子设备，怎样装进一个背包？》",
+          "summary": "让一位女性旅行者按自己的真实需求完整打包，重点展示洗护取舍和每件物品的收纳位置；最后连包称重，呈现实际结果。",
+          "shots": [
+            {
+              "label": "镜头 1",
+              "title": "回应需求",
+              "text": "“你们想看女性版？这次我来打包三周旅行的全部随身行李。”"
+            },
+            {
+              "label": "镜头 2",
+              "title": "展示取舍",
+              "text": "“衣服怎么重复搭配？护发护肤哪些不能省？”"
+            },
+            {
+              "label": "镜头 3",
+              "title": "装包验收",
+              "text": "“这就是最终清单和实际重量。”"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "demo",
+      "duration": 5.433,
+      "query": "看看 TikTok 上买过压缩袋的人，都在抱怨什么？",
+      "platform": "tiktok",
+      "tint": [
+        "#F5C4CA",
+        "#C9EEE8"
+      ],
+      "steps": [
+        "搜索并筛选热门视频",
+        "阅读评论",
+        "整理抱怨"
+      ],
+      "elapsed": "4m 55s",
+      "result": {
+        "kind": "complaints",
+        "bubbles": [
+          {
+            "quote": "My zippers broke on these",
+            "translation": "我的这些袋子的拉链坏了",
+            "tag": "破损"
+          },
+          {
+            "quote": "I ripped the zippers on mine 😭",
+            "translation": "我把自己的拉链弄坏了",
+            "tag": "破损"
+          },
+          {
+            "quote": "i couldn’t even put one pair of jeans in there",
+            "translation": "我连一条牛仔裤都放不进去",
+            "tag": "容量",
+            "tone": "dark"
+          },
+          {
+            "quote": "how is your bag not over the weight limittt 😭",
+            "translation": "你的包怎么没有超重？",
+            "tag": "超重",
+            "tone": "dark"
+          }
+        ],
+        "phones": [
+          "assets/sample/tt-1.jpg",
+          "assets/sample/tt-2.jpg",
+          "assets/sample/tt-3.jpg"
+        ],
+        "title": "抱怨分类",
+        "meta": "已核实评论中的最少出现次数",
+        "rows": [
+          {
+            "label": "破损 / 拉链损坏",
+            "sub": "使用经历",
+            "value": 3
+          },
+          {
+            "label": "容量不足",
+            "sub": "对展示容量的质疑",
+            "value": 3
+          },
+          {
+            "label": "压缩后仍可能超重",
+            "sub": "观众担忧",
+            "value": 4
+          },
+          {
+            "label": "装箱留空隙",
+            "sub": "空间利用的质疑",
+            "value": 1
+          },
+          {
+            "label": "衣物起皱",
+            "sub": "购买前疑问",
+            "value": 1
+          }
+        ],
+        "conclusion": "最值得优先改进的是{压缩拉链及其受力结构}",
+        "conclusionLabel": "结论"
+      }
+    },
+    {
+      "type": "demo",
+      "duration": 5.467,
+      "query": "Pocket 3 值得买吗？看看 B 站的人怎么说",
+      "platform": "bilibili",
+      "tint": [
+        "#C6E6EE",
+        "#F5D8DE"
+      ],
+      "steps": [
+        "按播放量筛选测评",
+        "读取热门评论和楼中楼"
+      ],
+      "elapsed": "2m 4s",
+      "result": {
+        "kind": "compare",
+        "videos": [
+          {
+            "media": "assets/sample/bili-1.jpg",
+            "title": "《口袋相机的最终答案？| 大疆Pocket3深度评测》",
+            "channel": "小鹿Lawrence",
+            "views": 76.7
+          },
+          {
+            "media": "assets/sample/bili-2.jpg",
+            "title": "《大疆Pocket3最大作用，是闲鱼“几乎没用过”的主语》",
+            "channel": "奥利奥不在-",
+            "views": 66.0
+          }
+        ],
+        "pros": {
+          "title": "大家夸的",
+          "items": [
+            "稳定器和相机合一，出门负担小",
+            "小巧，聚会和旅行时更愿意拿出来",
+            "拍人和 Vlog 有讨喜的感觉",
+            "有明确拍摄任务时，是好用的轻便工具"
+          ]
+        },
+        "cons": {
+          "title": "大家吐槽的",
+          "items": [
+            "画质有上限，不能全面替代相机",
+            "买之前高估了使用频率，容易吃灰",
+            "云台需要更小心保护",
+            "“想要”不等于“需要”"
+          ]
+        },
+        "footnote": "评论是个人体验和观点，不是故障率或用户满意度统计"
+      }
+    },
+    {
+      "type": "demo",
+      "duration": 5.467,
+      "query": "同行最近在 TikTok 投了哪些广告？",
+      "platform": "tiktok",
+      "tint": [
+        "#F5C4CA",
+        "#C9EEE8"
+      ],
+      "steps": [
+        "检索 TikTok 广告素材库",
+        "整理文案与投放地区"
+      ],
+      "elapsed": "2m 6s",
+      "result": {
+        "kind": "ads",
+        "ads": [
+          {
+            "media": "assets/sample/ad-1.jpg",
+            "label": "素材 A",
+            "regions": [
+              "菲律宾",
+              "马来西亚"
+            ]
+          },
+          {
+            "media": "assets/sample/ad-2.jpg",
+            "label": "素材 B",
+            "regions": [
+              "马来西亚",
+              "菲律宾"
+            ],
+            "length": "约 26.5 秒"
+          },
+          {
+            "media": "assets/sample/ad-3.jpg",
+            "label": "素材 C",
+            "regions": [
+              "菲律宾",
+              "马来西亚"
+            ],
+            "length": "约 25.5 秒"
+          }
+        ],
+        "pick": 0,
+        "badge": "最值得参考",
+        "why": "为什么是素材 A?",
+        "points": [
+          {
+            "text": "Pack More",
+            "tag": "多装"
+          },
+          {
+            "text": "Pay Less",
+            "tag": "少花钱"
+          }
+        ],
+        "explanation": "文案把「多装」和「少花钱」放在一起；封面直接拍塞满的行李箱",
+        "source": "来自 TikTok 广告素材库 · 可见投放：菲律宾、马来西亚"
+      }
+    },
+    {
+      "type": "demo",
+      "duration": 5.433,
+      "query": "今天拍什么？看看小红书上在火什么",
+      "platform": "xiaohongshu",
+      "tint": [
+        "#F5C4CA",
+        "#F5E2D2"
+      ],
+      "steps": [
+        "读取小红书推荐流",
+        "整理马上能拍的选题"
+      ],
+      "elapsed": "1m 58s",
+      "result": {
+        "kind": "notes",
+        "label": "小红书推荐流",
+        "source": "参考笔记",
+        "notes": [
+          {
+            "media": "assets/sample/note-1.jpg",
+            "title": "早餐必吃榜TOP20",
+            "likes": 858
+          },
+          {
+            "media": "assets/sample/note-2.jpg",
+            "title": "今天的丽江！！！美疯了",
+            "likes": 1297
+          },
+          {
+            "media": "assets/sample/note-3.jpg",
+            "title": "分享12个带娃出行实用包包",
+            "likes": 1970
+          },
+          {
+            "media": "assets/sample/note-4.jpg",
+            "title": "比西安古朴，比洛阳低调，青州古城阅千年",
+            "likes": 992
+          },
+          {
+            "media": "assets/sample/note-5.jpg",
+            "title": "适合淡人的温柔法式美甲💅",
+            "likes": 801
+          },
+          {
+            "media": "assets/sample/note-6.jpg",
+            "title": "广州老城区的台湾大肠面线🍜",
+            "likes": 373
+          }
+        ],
+        "topics": [
+          {
+            "note": 0,
+            "media": "assets/sample/topic-1.jpg",
+            "title": "冬日早餐：我家附近最值得吃的三样",
+            "text": "今天怎么拍：去家附近早餐店，拍招牌、制作过程和价格，最后各尝一口",
+            "badge": "今天就能拍"
+          },
+          {
+            "note": 2,
+            "media": "assets/sample/topic-2.jpg",
+            "title": "出门包里装什么：只留真正用得上的五件",
+            "text": "今天怎么拍：把通勤包倒在桌上，逐件说明为什么带、多久用一次"
+          },
+          {
+            "note": 3,
+            "media": "assets/sample/topic-3.jpg",
+            "title": "下班后的老街散步：不用出远门的周末感",
+            "text": "今天怎么拍：拍五个镜头：街口、老招牌、小店、路人视角、一样小吃"
+          },
+          {
+            "note": 5,
+            "media": "assets/sample/topic-4.jpg",
+            "title": "街巷里的热乎一碗：冬天的低预算晚饭",
+            "text": "今天怎么拍：依次拍菜单价格、出餐、第一口和吃完后的真实评价",
+            "badge": "今天就能拍"
+          }
+        ]
+      }
+    },
+    {
+      "type": "grid",
+      "duration": 5.5,
+      "title": "一句话，直接查各个平台",
+      "cards": [
+        {
+          "platforms": [
+            "youtube"
+          ],
+          "text": "看完上期视频，\n观众还想看什么？"
+        },
+        {
+          "platforms": [
+            "tiktok"
+          ],
+          "text": "买过压缩收纳袋的人，\n都在抱怨什么？"
+        },
+        {
+          "platforms": [
+            "instagram",
+            "xiaohongshu"
+          ],
+          "text": "同城有哪些达人适合合作？"
+        },
+        {
+          "platforms": [
+            "reddit"
+          ],
+          "text": "我的目标用户在 Reddit 上\n常聊哪些烦恼？"
+        },
+        {
+          "platforms": [
+            "bilibili"
+          ],
+          "text": "Pocket 3 值得买吗？\nB 站的人怎么说"
+        },
+        {
+          "platforms": [
+            "x",
+            "threads"
+          ],
+          "text": "大家最近怎么评价\n我们和竞品？"
+        },
+        {
+          "platforms": [
+            "tiktok"
+          ],
+          "text": "同行最近在投哪些广告？"
+        },
+        {
+          "platforms": [
+            "douyin",
+            "xiaohongshu"
+          ],
+          "text": "下周做什么菜，\n评论区有人点单吗？"
+        },
+        {
+          "platforms": [
+            "xiaohongshu"
+          ],
+          "text": "今天拍什么？\n小红书上在火什么？"
+        }
+      ]
+    },
+    {
+      "type": "end",
+      "duration": 9.9,
+      "icon": "社",
+      "title": "社交媒体",
+      "platforms": [
+        "youtube",
+        "tiktok",
+        "instagram",
+        "x",
+        "threads",
+        "reddit",
+        "linkedin",
+        "xiaohongshu",
+        "douyin",
+        "bilibili"
+      ],
+      "caption": "在 YouMind 里，直接查 YouTube、TikTok、小红书、B 站等 10 个平台",
+      "cta": "现已上线 · youmind.com",
+      "logo": {
+        "mark": "assets/brand/youmind-mark.png",
+        "name": "YouMind"
+      }
+    }
+  ]
+}

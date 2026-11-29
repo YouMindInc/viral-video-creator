@@ -1,0 +1,37 @@
+{
+  "brand": {
+    "name": "YouMind",
+    "mark": "assets/brand/youmind-mark.png",
+    "icon": "assets/brand/youmind-app-icon.png"
+  },
+  "colors": {
+    "accent": "#E8285C",
+    "accentLight": "#FF5D8A",
+    "glow": "#7D1840",
+    "green": "#34C759"
+  },
+  "music": { "file": "", "volume": 0.9 },
+  "sfx": true,
+  "particles": 44,
+  "scenes": [
+    { "type": "kicker", "text": "Introducing", "duration": 1.4 },
+    { "type": "icon", "icon": "brand", "duration": 1.5 },
+    { "type": "logo", "duration": 1.6 },
+    { "type": "island", "duration": 3.8, "title": "Save anything", "then": "Instantly", "thenAt": 1.9,
+      "icon": "brand", "value": { "from": 12, "to": 128, "unit": "sources" } },
+    { "type": "widgets", "duration": 5.0, "title": "Your daily learning, {organized}.",
+      "streak": { "icon": "flame", "value": "42 days", "label": "Learning streak" },
+      "progress": { "from": 36, "to": 48, "goal": 50, "days": 3, "dayAt": 2.8 } },
+    { "type": "card", "kind": "snapshot", "duration": 2.9, "title": "Weekly Snapshots",
+      "icon": "book", "name": "Reading", "sub": "24 days", "from": 1240, "to": 3860, "unit": "words", "split": 0.62,
+      "stats": [
+        { "icon": "note", "value": "28", "label": "Notes" },
+        { "icon": "clock", "value": "4.5", "label": "Hours" },
+        { "icon": "spark", "value": "126", "label": "AI chats" }
+      ] },
+    { "type": "card", "kind": "progress", "duration": 2.1, "title": "Daily Progress",
+      "icon": "flame", "label": "STREAK", "sub": "24 days", "days": 3, "metric": "NOTES", "value": 34, "goal": 50 },
+    { "type": "kicker", "text": "and much more", "duration": 2.0 },
+    { "type": "logo", "duration": 3.8 }
+  ]
+}

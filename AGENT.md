@@ -1,12 +1,15 @@
 # AGENT.md — operating guide for `viral-video-creator`
 
-The repo has six templates. Pick one from the user's material, or ask once if it's unclear.
+The repo has nine templates. Pick one from the user's material, or ask once if it's unclear.
 - **editorial-explainer:** sections 1–4 below.
 - **prompt-recipe:** an AI result shown as a recipe card. See "Prompt Recipe" near the end.
 - **prompt-recipe-advanced:** the same poster, then a YouMind end card with a spoken comment line. See "Prompt Recipe Advanced" near the end.
 - **quickcut-tutorial:** a talking-head tutorial with fast cutaways. See "Quick-Cut Tutorial" near the end.
 - **swap-list:** a faceless countdown of paid apps and their free swaps, made from text only. See "Swap List" near the end.
 - **feature-drop:** a faceless "BREAKING: X just killed Y" product tour with numbered feature panels, made from a script and screenshots. See "Feature Drop" near the end.
+- **launch-teaser:** a wordless "Introducing X" app trailer with phone and widget mock-ups, made from text only. See "Launch Teaser" near the end.
+- **feature-launch:** a music-only landscape (1920×1080) feature launch: hook over real covers, a black title card, the product home screen turning a connector on, five query → result demos, a question grid and a toggle end card. See "Feature Launch" near the end.
+- **prompt-anthem:** a calm landscape (1920×1080) brand film for an AI tool: "You. Just you.", self-typing prompts, results blooming out of a dot field, screen recordings in floating windows. See "Prompt Anthem" near the end.
 
 The editorial-explainer template turns two videos and a few lines of text into a finished 1080×1920 short:
 **top** = product / share-content video, **middle** = headline and subtitles, **bottom** = a talking person,
@@ -424,6 +427,139 @@ Panel fields are in `templates/feature-drop/README.md`; the source analysis is i
   - videos sit inside their panel.
 
 **Final:** `pnpm render:feature-drop`.
+
+## Launch Teaser (`templates/launch-teaser`)
+
+A wordless "Introducing X" app trailer: a black stage, a crimson spotlight, and music only. It is built from an ordered list of `scenes`:
+
+| Scene | What it shows |
+| --- | --- |
+| `kicker` | one word or phrase with a crimson sweep ("Introducing", "and much more") |
+| `icon` | the app icon in a glass disc with a rim light |
+| `logo` | mark + name; the spotlight comes on at the first one and goes off for a closing one |
+| `island` | a headline over a phone whose Dynamic Island opens into a counting live activity; `then` swaps the headline and zooms in |
+| `widgets` | a headline over home-screen widgets: a streak tile and a goal tile with weekday checks |
+| `card` | a headline over a square widget: `kind: snapshot` (split bar, count, stats) or `kind: progress` (day dots, goal bar) |
+
+Fields are in `templates/launch-teaser/README.md`; the source analysis is in `BREAKDOWN.md`. The brand defaults to YouMind (`assets/brand/`).
+
+**Ask for:**
+1. the product name, its mark (transparent PNG) and its app icon (defaults: YouMind);
+2. three or four features, each as one short headline and the numbers its widget should show (required);
+3. a music track, if they have one.
+
+**Build it (no user input):**
+1. Keep the reference order: `kicker` → `icon` → `logo` → features → `kicker` → `logo`.
+2. Pick a scene per feature:
+
+   | The feature… | Scene |
+   | --- | --- |
+   | happens live or in real time | `island`, with `then` for a one-word payoff |
+   | is a daily habit or goal | `widgets` |
+   | is a summary or stats | `card` `snapshot` |
+   | is a streak or progress | `card` `progress` |
+
+3. Never invent product claims or figures. Use the user's numbers, or keep the sample's neutral ones and say they are placeholders.
+4. Run `pnpm build:launch-teaser`. Without `music.file` it synthesises an ambient pad; scene sounds come from `sound`.
+
+**Preview:**
+- **Stills:** take one per scene, near its middle: `node_modules/.bin/hyperframes snapshot templates/launch-teaser --at <times> --no-end -o "$RUN"`. The build's `metadata.scenes` has the times.
+- **Live player:** `--port 3025`.
+- **Check that:**
+  - headlines fit on one line;
+  - widget labels aren't cut off.
+
+**Final:** `pnpm render:launch-teaser`.
+
+## Prompt Anthem (`templates/prompt-anthem`)
+
+A calm, **landscape** (1920×1080) brand film for an AI tool. A soft voice speaks one short line per beat. The screen shows making: prompt cards that type themselves, a cursor clicking send, and results that bloom out of a dot field. It is built from an ordered list of `scenes`:
+
+| Scene | What it shows |
+| --- | --- |
+| `intro` | "Y{o}u" with a gradient orb → fluid gradient + "Just You" → "Making ▢ Your Video" with a typing prompt card |
+| `montage` | 0.3–1 s flashes of results, each in a window over a blurred copy of itself |
+| `logo` | orb + brand name on paper with a bottom glow |
+| `prompt` | prompt card on a dot field → send → colour ripple → the media resolves out of the dots |
+| `suggest` | a "Suggestions" row; the cursor picks one, then full-bleed media |
+| `canvas` | drifting tiles around a prompt pill; each send brings in a tile |
+| `connect` | "Please connect to [tool]" → dark screen, app ⟷ tool chips |
+| `screen` | media in a window + a popup prompt → `after` media, optional `zoom` |
+| `restyle` | big word; each prompt flips the look; hue-slider push-in |
+| `type` | 2 a.m.: small bar with autocomplete, the huge typed line, then a phone or window |
+| `outro` | orb → lockup → tagline fading in word by word |
+
+Fields are in `templates/prompt-anthem/README.md`; the scene-by-scene analysis of the source ad is in `BREAKDOWN.md`.
+
+**Ask for:**
+1. the brand name and the closing tagline (required);
+2. screenshots or screen recordings of the product and its results (strongly recommended);
+3. the story in 10–12 beats, or let them describe the product and write the lines yourself in the reference rhythm ("You. Just you." → make → describe → iterate → tools → smarter → style → 2 a.m. → "I made that?" → tagline);
+4. optionally, their logo image (`brand.mark`), a voice recording per line, and music.
+
+**Build it (no user input):**
+1. Copy the files into `templates/prompt-anthem/assets/inputs/`.
+   - Media may be `{ "src", "start" }` to begin a long recording at the interesting part.
+   - Speed screen recordings up with ffmpeg first (`setpts=PTS/3`).
+   - Crop out anything private, such as app sidebars and menu bars.
+2. Write `scenes`, one to three short spoken lines each. Keep the reference order: `intro` → `montage` → `logo` → the middle → `montage` → `outro`.
+3. Run `pnpm build:prompt-anthem`. Without `music.file` it synthesises an ambient bed. To build another config without touching `template.json`, run `node templates/prompt-anthem/scripts/build.mjs --config <file>`.
+
+**Preview:**
+- **Stills:** take one or two per scene. The build's `metadata.scenes` has the times.
+- **Live player:** `--port 3024`.
+- **Check that:**
+  - the dot field and the revealed media show in the `prompt` scene;
+  - suggestion titles fit;
+  - recordings start where you meant them to.
+
+**Final:** `pnpm render:prompt-anthem`. For screen recordings, add `--video-frame-format png` to a direct `hyperframes render` so UI text stays sharp.
+
+## Feature Launch (`templates/feature-launch`)
+
+A **landscape** (1920×1080) launch film for one product feature. It has no voice, only music, and the product UI carries the story. Built from an ordered list of `scenes`:
+
+| Scene | What it shows |
+| --- | --- |
+| `hook` | grey question line, a heavy title, 1–7 covers with platform badges |
+| `title` | black card: "● tag" pill, white title, platform icons |
+| `demo` | home screen → typed query lifts to a pill → agent steps → a result page. Add `menu` to the first demo to open + and turn the connector on. |
+| `grid` | up to nine question cards, each tagged with 1–2 platforms |
+| `end` | icon + feature name + a toggle the cursor switches on, platform icons, a caption and the URL |
+
+Results (`result.kind`):
+- `comments`: video → top comments → a brief with shots;
+- `complaints`: phones + quotes → a tally panel → a conclusion;
+- `compare`: two videos → pros / cons;
+- `ads`: three ad phones (videos) → a pick → why;
+- `notes`: a feed → picks → topic cards.
+
+Fields are in `templates/feature-launch/README.md`; the scene-by-scene source analysis is in `BREAKDOWN.md`.
+
+**Ask for:**
+1. the feature name, its tag line and the end-card copy and URL (required);
+2. five questions people would ask, one per platform, and what each result should say (required). **Never invent numbers** (views, likes, counts); use the user's own, or keep the sample's and say they are placeholders;
+3. covers, thumbnails and phone screenshots or ad clips for each result (recommended);
+4. a music track (recommended; otherwise a bed is synthesised);
+5. their logo as a transparent PNG, for the closing `end.logo`. The default is the YouMind mark in `assets/brand/`.
+
+**Build it (no user input):**
+1. Copy the files into `templates/feature-launch/assets/inputs/`.
+2. Keep the reference order: `hook` → `title` → demo with `menu` → four more demos → `grid` → `end`.
+3. Leave each scene's `duration` at the sample value to keep the reference rhythm. A different `duration` stretches that scene's beats evenly.
+4. Run `pnpm build:feature-launch`, or `node templates/feature-launch/scripts/build.mjs --config <file>` for another config.
+
+**Preview:**
+- **Stills:** one per scene (the build's `metadata.scenes` has the times) via `hyperframes snapshot`.
+- **Live player:** `--port 3026`.
+- **Check that:**
+  - long queries fit in the pill;
+  - comment quotes fit in two lines;
+  - topic titles fit in two lines.
+
+**Final:** `pnpm render:feature-launch`. Add `--video-frame-format png` to a direct `hyperframes render` when ads use screen recordings.
+
+`assets/inputs/replica/replica.json` is a frame-matched rebuild of the source film. Its media is cut from the reference, so it isn't in git. Use it to check timing changes side by side.
 
 ## Manual SAM2 (face not detected, wrong mask, person size)
 
