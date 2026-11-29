@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { imageTypes, audioTypes, videoTypes, esc, fixed, asset as resolve, probe, normalizeVoice, lines, Narration, mixdown, caption } from './voiceover.mjs';
+import { imageTypes, audioTypes, videoTypes, esc, fixed, asset as resolve, probe, normalizeVoice, lines, Narration, synthesize, mixdown, caption } from './voiceover.mjs';
 
 export const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const require = createRequire(path.join(root, 'package.json'));
@@ -504,6 +504,7 @@ export function build(input = readConfig(), { write = true } = {}) {
     return '<div id="cap' + i + '" class="cap clip" data-start="' + fixed(entry.start) + '" data-duration="' + fixed(entry.seconds + 0.3) + '" data-track-index="4">' + cap.html + '</div>';
   }) : [];
   const music = config.music.file ? config.music : config.music.bed ? { file: musicBed(duration), volume: config.music.volume } : {};
+  if (narration.pending.length) { synthesize(root, config.voice, narration.pending); return build(input, { write }); }
   const mix = mixdown(narration, duration, { sfx: config.sfx, music });
   const plan = { duration, steps, reveals };
   const timing = s => ' data-start="' + fixed(s.start) + '" data-duration="' + fixed(s.end - s.start) + '"';

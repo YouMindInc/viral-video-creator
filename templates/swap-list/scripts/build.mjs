@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { imageTypes, audioTypes, videoTypes, esc, fixed, asset as resolve, normalizeVoice, lines, Narration, mixdown, caption, marked } from './voiceover.mjs';
+import { imageTypes, audioTypes, videoTypes, esc, fixed, asset as resolve, normalizeVoice, lines, Narration, synthesize, mixdown, caption, marked } from './voiceover.mjs';
 
 export const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const require = createRequire(path.join(root, 'package.json'));
@@ -327,6 +327,7 @@ export function build(input = readConfig(), { write = true } = {}) {
     return '<div id="cap' + i + '" class="cap clip on-' + entry.theme + '" data-start="' + fixed(entry.start) + '" data-duration="' + fixed(end - entry.start) + '" data-track-index="3">' + cap.html + '</div>';
   });
   const changes = moodChanges.filter((m, i) => m.mood !== (i ? moodChanges[i - 1].mood : 'neutral'));
+  if (narration.pending.length) { synthesize(root, config.voice, narration.pending); return build(input, { write }); }
   const mix = mixdown(narration, duration, { sfx: config.sfx, music: config.music });
   const plan = { duration, anims, reveals, moods: config.avatar ? changes.map(m => ({ t: Number(m.t.toFixed(3)), mood: m.mood })) : [], accent: config.colors.accent };
   const tokens = {

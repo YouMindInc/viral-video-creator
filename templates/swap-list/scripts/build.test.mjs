@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { root, glyphs, readConfig, normalizeConfig, build } from './build.mjs';
+import { root, glyphs, normalizeConfig, build } from './build.mjs';
 import { tokens, revealTimes, caption } from './voiceover.mjs';
 
-const sample = () => JSON.parse(fs.readFileSync(path.join(root, 'template.json'), 'utf8'));
+// The sample narrates with tools/tts; the tests use the macOS voice so they run without the model.
+const sample = () => { const c = JSON.parse(fs.readFileSync(path.join(root, 'template.json'), 'utf8')); return { ...c, voice: { ...c.voice, engine: 'say' } }; };
 const sceneBodies = html => [...html.matchAll(/<div id="s\d+" class="scene[^"]*clip"[^>]*>([\s\S]*?)<\/div>\n/g)].map(m => m[1]);
 
 test('the bundled sample builds every scene in order with one caption per voice line', () => {
-  const { metadata, html } = build(readConfig(), { write: false });
+  const { metadata, html } = build(sample(), { write: false });
   assert.deepEqual(metadata.scenes.map(s => s.kind), ['hook', 'grid', 'chapter', 'swap', 'swap', 'swap', 'chapter', 'swap', 'swap', 'swap', 'outro']);
   metadata.scenes.forEach((s, i) => assert.ok(i === 0 || Math.abs(s.start - metadata.scenes[i - 1].end) < 1e-9, 'scenes are back to back'));
   assert.equal(metadata.duration, metadata.scenes.at(-1).end);
@@ -21,7 +22,7 @@ test('the bundled sample builds every scene in order with one caption per voice 
 });
 
 test('scenes hold plain spans only, so HyperFrames keeps one timeline row per scene', () => {
-  const bodies = sceneBodies(build(readConfig(), { write: false }).html);
+  const bodies = sceneBodies(build(sample(), { write: false }).html);
   assert.equal(bodies.length, 11);
   for (const body of bodies) assert.doesNotMatch(body, /<(div|svg|img|video)\b/);
 });
@@ -56,5 +57,7 @@ test('invalid settings are rejected before building', () => {
   assert.throws(() => normalizeConfig({ ...base, outro: { ...base.outro, pick: 6 } }), /outro.pick/);
   assert.throws(() => normalizeConfig({ ...base, colors: { accent: 'lime' } }), /#RRGGBB/);
   assert.throws(() => normalizeConfig({ ...base, voice: { speaker: 'Sam; rm -rf /' } }), /voice.speaker/);
+  assert.throws(() => normalizeConfig({ ...base, voice: { engine: 'tts' } }), /voice.instruct/);
+  assert.throws(() => normalizeConfig({ ...base, voice: { engine: 'tts', instruct: 'Warm', refAudio: 'assets/inputs/me.wav' } }), /not both/);
   assert.throws(() => build(withApp({ paid: { name: 'Loom', icon: '../prompt-recipe/assets/brand/youmind-mark.png' } }), { write: false }), /leaves the template/);
 });

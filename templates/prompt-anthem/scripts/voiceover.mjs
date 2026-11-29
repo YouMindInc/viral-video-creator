@@ -1,6 +1,7 @@
 // Voice-over engine shared by the voice-driven templates (swap-list, feature-drop, prompt-anthem; keep the copies identical).
-// Every spoken line becomes a cached macOS text-to-speech clip (or the user's own recording). Lines are laid end to end,
-// captions reveal word by word in step with them, and voice, sound effects and optional music are mixed into one track.
+// Every spoken line becomes a cached text-to-speech clip (macOS say, or Qwen3-TTS through tools/tts) or the user's own
+// recording. Lines are laid end to end, captions reveal word by word in step with them, and voice, sound effects and
+// optional music are mixed into one track.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -25,8 +26,20 @@ export function probe(file) {
   return { seconds: Number(video?.duration || data.format.duration), hasVideo: Boolean(video), width: video?.width, height: video?.height };
 }
 
+// voice.engine "say" (default) speaks with the macOS voice voice.speaker. "tts" runs tools/tts with either
+// voice.instruct (a description of the voice) or voice.refAudio (a recording to clone, transcript in voice.refText or
+// a .txt beside it), in voice.language (default auto) with voice.seed (default 1).
 export function normalizeVoice(voice) {
-  if (typeof voice.speaker !== 'string' || !/^[\w ().-]{1,40}$/.test(voice.speaker)) throw new Error('voice.speaker must be a macOS voice name, e.g. Samantha, Daniel or Meijia.');
+  const engine = voice.engine || 'say';
+  if (!['say', 'tts'].includes(engine)) throw new Error('voice.engine must be say (macOS) or tts (tools/tts).');
+  if (engine === 'tts') {
+    if (Boolean(voice.instruct) === Boolean(voice.refAudio)) throw new Error('voice.engine tts needs voice.instruct (a voice description) or voice.refAudio (a recording to clone), not both.');
+    if (voice.instruct !== undefined && (typeof voice.instruct !== 'string' || voice.instruct.length > 300)) throw new Error('voice.instruct must be text up to 300 characters.');
+    if (voice.refAudio !== undefined && !audioTypes.includes(path.extname(String(voice.refAudio)).toLowerCase())) throw new Error('voice.refAudio must be an audio file.');
+    if (voice.refText !== undefined && typeof voice.refText !== 'string') throw new Error('voice.refText must be the transcript of voice.refAudio.');
+    if (voice.language !== undefined && !/^[a-z]{2,12}$/.test(voice.language)) throw new Error('voice.language must be auto, chinese, english, japanese, …');
+    if (voice.seed !== undefined && !Number.isInteger(voice.seed)) throw new Error('voice.seed must be an integer.');
+  } else if (typeof voice.speaker !== 'string' || !/^[\w ().-]{1,40}$/.test(voice.speaker)) throw new Error('voice.speaker must be a macOS voice name, e.g. Samantha, Daniel or Meijia.');
   if (!Number.isInteger(voice.rate) || voice.rate < 90 || voice.rate > 320) throw new Error('voice.rate must be 90–320 words per minute.');
   if (!Number.isFinite(voice.gap) || voice.gap < 0 || voice.gap > 2) throw new Error('voice.gap must be 0–2 seconds.');
   if (!Number.isFinite(voice.volume) || voice.volume < 0 || voice.volume > 3) throw new Error('voice.volume must be 0–3.');
@@ -49,30 +62,54 @@ export function lines(value, where, moods = []) {
 export const spoken = line => (line.speak || line.text).replace(/[{}]/g, '').trim();
 
 // One line of speech: the recording when given, otherwise text-to-speech cached under assets/voice/ (gitignored).
-// Silence at both ends is trimmed so captions and cuts can be timed from the clip length.
+// A tools/tts clip that is not cached yet comes back pending, with a placeholder length, for synthesize() to make.
 export function speech(root, line, voice) {
   if (line.audio) return { file: line.audio, seconds: probe(asset(root, line.audio)).seconds };
-  const text = spoken(line), relative = 'assets/voice/' + hash([voice.speaker, voice.rate, text]) + '.m4a', target = path.join(root, relative);
+  const text = spoken(line), tts = voice.engine === 'tts';
+  const key = tts ? ['tts', voice.instruct || voice.refAudio, voice.refAudio ? fs.statSync(asset(root, voice.refAudio)).mtimeMs : 0, voice.refText || '', voice.language || 'auto', voice.seed ?? 1, text] : [voice.speaker, voice.rate, text];
+  const relative = 'assets/voice/' + hash(key) + '.m4a', target = path.join(root, relative);
   if (!fs.existsSync(target)) {
+    if (tts) return { file: relative, seconds: 1, pending: text };
     const work = fs.mkdtempSync(path.join(os.tmpdir(), 'voiceover-')), aiff = path.join(work, 'line.aiff');
-    const say = spawnSync('say', ['-v', voice.speaker, '-r', String(voice.rate), '-o', aiff, text], { encoding: 'utf8' });
-    if (say.error || say.status !== 0) throw new Error('macOS text-to-speech failed (voice "' + voice.speaker + '"). Give the line an audio recording instead. ' + (say.stderr || say.error?.message || ''));
-    const trim = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03';
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    const encode = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', aiff, '-af', trim + ',areverse,' + trim + ',areverse,loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', target + '.tmp.m4a']);
-    fs.rmSync(work, { recursive: true, force: true });
-    if (encode.error || encode.status !== 0) throw new Error('ffmpeg could not encode the voice line: ' + text);
-    fs.renameSync(target + '.tmp.m4a', target);
+    try {
+      const say = spawnSync('say', ['-v', voice.speaker, '-r', String(voice.rate), '-o', aiff, text], { encoding: 'utf8' });
+      if (say.error || say.status !== 0) throw new Error('macOS text-to-speech failed (voice "' + voice.speaker + '"). Give the line an audio recording instead. ' + (say.stderr || say.error?.message || ''));
+      encode(aiff, target, text);
+    } finally { fs.rmSync(work, { recursive: true, force: true }); }
   }
   return { file: relative, seconds: probe(target).seconds };
+}
+// Silence at both ends is trimmed so captions and cuts can be timed from the clip length.
+function encode(input, target, text) {
+  const trim = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03';
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  const result = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', input, '-af', trim + ',areverse,' + trim + ',areverse,loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', target + '.tmp.m4a']);
+  if (result.error || result.status !== 0) throw new Error('ffmpeg could not encode the voice line: ' + text);
+  fs.renameSync(target + '.tmp.m4a', target);
+}
+// tools/tts loads a 3.8 GB model, so every pending line of a build is generated in one batch; the caller then builds
+// again with every clip cached and timed.
+export function synthesize(root, voice, pending) {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'voiceover-')), jobs = path.join(work, 'jobs.json');
+  try {
+    fs.writeFileSync(jobs, JSON.stringify(pending.map((p, i) => ({ text: p.text, output: i + '.wav' }))));
+    const args = [path.join(root, '../../scripts/tts.mjs'), '--jobs', jobs, '--language', voice.language || 'auto', '--seed', String(voice.seed ?? 1)];
+    if (voice.instruct) args.push('--instruct', voice.instruct);
+    else args.push('--ref-audio', asset(root, voice.refAudio), ...(voice.refText ? ['--ref-text', voice.refText] : []));
+    console.log('Generating ' + pending.length + ' voice lines with tools/tts…');
+    const result = spawnSync(process.execPath, args, { stdio: 'inherit' });
+    if (result.error || result.status !== 0) throw new Error('tools/tts could not generate the voice lines (pnpm setup:aligner installs its environment).');
+    pending.forEach((p, i) => encode(path.join(work, i + '.wav'), path.join(root, p.file), p.text));
+  } finally { fs.rmSync(work, { recursive: true, force: true }); }
 }
 
 // Lays lines end to end. Each spoken line records where it starts and how long it lasts.
 export class Narration {
-  constructor(root, voice) { this.root = root; this.voice = voice; this.t = 0; this.spoken = []; this.effects = []; }
+  constructor(root, voice) { this.root = root; this.voice = voice; this.t = 0; this.spoken = []; this.effects = []; this.pending = []; }
   wait(seconds) { this.t += seconds; return this.t; }
   say(line, extra = {}) {
-    const { file, seconds } = speech(this.root, line, this.voice);
+    const { file, seconds, pending } = speech(this.root, line, this.voice);
+    if (pending) this.pending.push({ text: pending, file });
     const entry = { ...line, ...extra, file, start: this.t, seconds, end: this.t + seconds };
     this.spoken.push(entry);
     this.t = entry.end + this.voice.gap;
@@ -102,6 +139,7 @@ function effect(root, name) {
 
 // Voice, sound effects and looping background music in one file, cached by its inputs.
 export function mixdown(narration, duration, { sfx = true, music = {} } = {}) {
+  if (narration.pending.length) throw new Error('Voice lines are waiting for tools/tts: synthesize() them and build again.');
   const root = narration.root;
   const parts = narration.spoken.map(s => ({ file: s.file, at: s.start, volume: narration.voice.volume }));
   if (sfx) for (const e of narration.effects) parts.push({ file: effect(root, e.name), at: e.at, volume: 0.55 * e.volume });

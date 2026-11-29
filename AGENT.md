@@ -46,7 +46,21 @@ into a terminal, or edits a file.
   show the preview.
 - **Check the preview and the final video yourself first**, then show them. Fix what you can see is wrong
   (clipped headline, bad cutout) before the user sees it.
-- **Run long steps in the background:** the full SAM2 pass and the render.
+- **Run long steps in the background:** the full SAM2 pass, the first TTS build and the render.
+- **Voice lines use TTS by default** (`tools/tts`, Qwen3-TTS on MLX), unless the user objects or gives their
+  own recording. Use macOS `say` only when they ask for it, or when the MLX environment is missing
+  (`pnpm setup:aligner --check`) and they don't want to install it. Tell the user which voice you chose.
+  - **Swap List, Feature Drop, Prompt Anthem:** set `voice.engine: "tts"` and `voice.language` (`english`,
+    `chinese`, …). Then either:
+    - `voice.instruct`: one sentence describing a voice that fits the template. Swap List uses a confident young
+      male narrator; Prompt Anthem a soft, calm one.
+    - `voice.refAudio`: a 5–15 s recording to clone, in the template's `assets/inputs/`, with its transcript in
+      `voice.refText`.
+  - **The build** generates every uncached line in one batch: about 2 minutes for 24 lines, mostly loading the
+    model. Later builds reuse `assets/voice/`.
+  - **Prompt Recipe Advanced:** generate the line with `pnpm tts --text "<voice.text>" --instruct "<voice>"
+    --language english --output templates/prompt-recipe-advanced/assets/inputs/voice.wav`, then set
+    `voice.file` to `assets/inputs/voice.wav`.
 - **Only one generator at a time** (lock file: `templates/editorial-explainer/.cache/generate.lock`).
 - **Production content never goes into git.** See "Git hygiene".
 
@@ -286,8 +300,9 @@ Use it when the user wants the video to end with a spoken call to action. It is 
 - **Reference corners:** rounded to 5 px.
 
 **Ask for:** the same material as Prompt Recipe, plus the comment keyword and the sentence to speak. Use the
-user's own recording if they have one (`voice.file`); otherwise `voice.text` is synthesised offline with macOS `say`
-(`voice.speaker`: `Samantha` by default; `Daniel`, `Karen`, `Flo (English (US))`…).
+user's own recording if they have one (`voice.file`). Otherwise generate `voice.text` with TTS into `voice.file`
+(see "Voice lines use TTS by default" in Ground rules). macOS `say` (`voice.speaker`: `Samantha`, `Daniel`, …) speaks
+`voice.text` only when `voice.file` is empty.
 
 **Build it:**
 1. Set the same fields as Prompt Recipe in `templates/prompt-recipe-advanced/template.json`, plus `cta`,
@@ -345,7 +360,7 @@ Then show the user.
 ## Swap List (`templates/swap-list`)
 
 A faceless countdown: "Stop paying for N apps", one swap card per app, chapter cards, and a "which one would you swap first?" ending. It needs no footage:
-- the voice-over is macOS text-to-speech, one line at a time;
+- the voice-over is text-to-speech (TTS with a male voice by default), one line at a time;
 - captions, card animations, sound effects and the mascot's expressions are timed from those lines.
 
 The layout per scene is in `templates/swap-list/BREAKDOWN.md`.
@@ -360,8 +375,8 @@ The layout per scene is in `templates/swap-list/BREAKDOWN.md`.
    - **Each app's `say`** has three lines: the paid name ("{Loom}."), the swap ("Swap it for {Cap}."), and one line covering its features.
    - **Pronunciation:** put `{ "text": "...", "speak": "..." }` on anything TTS would mispronounce (e.g. "Cal dot com").
    - **Free-app icons:** for `glyph`, pick from screen, image, mic, doc, tasks, calendar, chat, video, pen, bolt, wave, chart, code, globe, mail, lock.
-   - **Chinese:** `voice.speaker: "Meijia"`.
-2. Run `pnpm build:swap-list`. It prints the length, scene count and line count. The first build synthesises every line, which takes about 20 s; later builds use the cache.
+   - **Voice:** keep the sample's `voice` (TTS, male narrator) and set `voice.language`, e.g. `chinese`.
+2. Run `pnpm build:swap-list` in the background. It prints the length, scene count and line count. The first build generates every line, about 2 minutes; later builds use the cache.
 
 **Preview:**
 - **Stills:** take one per scene, near its end, so the stamp has landed: `node_modules/.bin/hyperframes snapshot templates/swap-list --at <times> --no-end -o "$RUN"`.
@@ -419,7 +434,8 @@ Panel fields are in `templates/feature-drop/README.md`; the source analysis is i
    | runs as a command | `terminal` |
 
 3. Never invent numbers for `rank` or `stats`. Ask, or use words instead of figures.
-4. Run `pnpm build:feature-drop`.
+4. Set `voice` to TTS (see "Voice lines use TTS by default" in Ground rules); the sample still uses macOS `say`.
+5. Run `pnpm build:feature-drop` in the background.
 
 **Preview:**
 - **Stills:** take one per scene, about 0.15 s before each scene ends. The build's `metadata.scenes` has the times.
@@ -505,7 +521,8 @@ Fields are in `templates/prompt-anthem/README.md`; the scene-by-scene analysis o
    - Speed screen recordings up with ffmpeg first (`setpts=PTS/3`).
    - Crop out anything private, such as app sidebars and menu bars.
 2. Write `scenes`, one to three short spoken lines each. Keep the reference order: `intro` → `montage` → `logo` → the middle → `montage` → `outro`.
-3. Run `pnpm build:prompt-anthem`. Without `music.file` it synthesises an ambient bed. To build another config without touching `template.json`, run `node templates/prompt-anthem/scripts/build.mjs --config <file>`.
+3. Set `voice` to TTS with a soft, calm voice (see "Voice lines use TTS by default" in Ground rules); the sample still uses macOS `say`.
+4. Run `pnpm build:prompt-anthem` in the background. Without `music.file` it synthesises an ambient bed. To build another config without touching `template.json`, run `node templates/prompt-anthem/scripts/build.mjs --config <file>`.
 
 **Preview:**
 - **Stills:** take one or two per scene. The build's `metadata.scenes` has the times.

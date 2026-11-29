@@ -40,8 +40,13 @@ pnpm check:swap-list      # lint + 瀏覽器版面檢查
 
 ## 旁白與字幕
 
-- 每一句可以是字串，或 `{ "text": "顯示的字幕", "speak": "實際念的內容", "audio": "assets/inputs/line.m4a", "mood": "wow" }`。
-- `voice.speaker` 用 macOS 語音名稱：英文 `Samantha`、`Daniel`，繁中 `Meijia`。中文字會逐字跳出。
+- 每一句可以是字串，或 `{ "text": "顯示的字幕", "speak": "實際念的內容", "audio": "assets/inputs/line.m4a", "mood": "wow" }`。中文字會逐字跳出。
+- 範例用 `"engine": "tts"`，也就是 Qwen3-TTS（`tools/tts`，需先 `pnpm setup:aligner`），聲音是用文字描述出來的美式男聲。聲音來源二擇一：
+  - `"instruct": "年輕男性，語氣自信、語速偏快的科技短影音旁白"`：用一句話描述聲音。
+  - `"refAudio": "assets/inputs/我的聲音.wav"`：複製你的聲音。給 5–15 秒錄音，逐字稿放 `refText` 或同名 `.txt`。
+
+  可加 `language`（`english`、`chinese`…，預設 `auto`）和 `seed`（預設 1）。所有沒快取的句子一次產生，模型只載入一次。
+- 沒有裝模型時改 `"engine": "say"`，用 macOS 語音 `voice.speaker`（英文 `Samantha`、`Daniel`，繁中 `Meijia`）和 `voice.rate`。
 - 表情 `mood`：`neutral`、`happy`、`wow`、`think`。
 - 語音、音效與混音都快取在 `assets/voice/`（不納入 Git）；改了文字才會重新產生。
 

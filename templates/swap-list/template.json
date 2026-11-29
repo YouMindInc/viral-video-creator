@@ -1,5 +1,5 @@
 {
-  "voice": { "speaker": "Samantha", "rate": 190, "gap": 0.12, "volume": 1 },
+  "voice": { "engine": "tts", "instruct": "A confident, energetic young American male narrator for short tech videos. Clear, punchy and fast-paced.", "language": "english", "gap": 0.12, "volume": 1 },
   "music": { "file": "", "volume": 0.12 },
   "sfx": true,
   "avatar": "mascot",
