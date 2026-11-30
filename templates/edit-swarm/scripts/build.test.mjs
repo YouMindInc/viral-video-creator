@@ -9,9 +9,11 @@ test('the sample rebuilds the reference desk: title card, typed caption, three c
   const { metadata, html } = build(readConfig(), { write: false });
   assert.equal(metadata.width, 1080);
   assert.equal(metadata.height, 1350);
-  assert.equal(metadata.duration.toFixed(2), '7.70', '3.5 s of desk plus the 4.2 s YouMind outro');
-  assert.match(html, /id="endcard" class="clip endcard" data-start="4.72"/);
-  assert.match(html, />YouMind</);
+  const { scene, outro } = timeline(readConfig());
+  assert.equal(scene.start, 3.5, 'the logo scene follows the 3.5 s of clips');
+  assert.ok(Math.abs(metadata.duration - (scene.end + 4.2)) < 1e-9, 'then the 4.2 s YouMind outro');
+  assert.match(html, new RegExp(`id="endcard" class="clip endcard" data-start="${outro.card}"`));
+  assert.match(html.replace(/<\/?i[^>]*>/g, ''), />YouMind</, 'the name types letter by letter, so it is split into <i> per letter');
   assert.deepEqual(metadata.clips.map(c => c.type), ['card', 'media', 'media', 'media']);
   assert.equal(metadata.runs.filter(r => r.text).length, 1, 'one caption types out; later clips keep it');
   assert.match(html.replace(/<\/?i[^>]*>/g, ''), /NEW CAPTION/, 'the placeholder shows until the first caption types');
@@ -31,6 +33,23 @@ test('cuts punch the camera into each beat, and camera: false keeps the desk sti
   for (const a of moves) assert.ok(a.v.scale >= 1, 'the desk never zooms out past the frame');
   const still = sample(); still.camera = false;
   assert.ok(!plan(build(still, { write: false }).html).anims.some(a => a.s === '.cam' && a.t < metadata.outro.start), 'only the outro dive moves the desk');
+});
+
+test('the edit ends on the logo scene, and the dive lands on it at 1:1', () => {
+  const { html } = build(readConfig(), { write: false });
+  const { scene, outro } = timeline(readConfig());
+  const plan = JSON.parse(html.match(/var plan = (\{.*\});/)[1]);
+  // Monitor and phone each hold a copy of the scene from its start until the end card takes over.
+  for (const id of ['mv-end', 'pv-end']) assert.match(html, new RegExp(`id="${id}" class="clip cam [a-z]+ endscene" data-start="${scene.start}" data-duration="${+(outro.card + 0.1 - scene.start).toFixed(3)}"`));
+  // The mark drops, then each letter of the name types before the background comes up, all before the export rush.
+  const at = s => plan.anims.filter(a => a.s === s).map(a => a.t);
+  assert.ok(at('.es-mark')[0] < at('.es-l-0')[0] && at('.es-l-6').at(-1) < at('.es-bg')[0] && at('.es-bg')[0] < outro.start);
+  assert.match(html, /id="fc-end"/, 'the inspector field types the name too');
+  // The camera ends with the phone exactly as wide as the frame, so the phone's copy is the end card at 1:1.
+  const dive = plan.anims.filter(a => a.s === '.cam' && a.k === 'to').at(-1);
+  assert.equal(dive.v.scale, 1080 / 64);
+  assert.equal(+(dive.t + dive.d).toFixed(3), +outro.card.toFixed(3));
+  assert.doesNotMatch(html, /outflash/, 'no white flash');
 });
 
 test('captions carry over, and a change types out before the next change', () => {

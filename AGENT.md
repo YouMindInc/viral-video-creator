@@ -586,11 +586,15 @@ The program picture hard-cuts through `clips` underneath the UI. On every cut:
 - **The first eight have fixed jobs:** select (drags each next clip from the bin), type (follows the caret), size, easing, keyframe, reframe (holds the crop), trim, audio.
 - **The rest roam:** they hop between hotspots and trigger them — tool underlines, bin drags into the timeline, caption blocks, marquee selections, keyframe and export buttons.
 
-The `outro` (default 4.2 s):
+With an `outro`, the edit ends on a **logo scene** the cursors build:
+1. `01 Select` adds an ENDING block to the video track and drags the `brand.mark` onto the monitor;
+2. `brand.name` types letter by letter (also in the inspector field);
+3. the brand glow comes up.
+
+Its length follows from the name, so there is nothing to set. Then the `outro` (default 4.2 s after the scene):
 1. every cursor rushes EXPORT;
-2. the camera dives into the phone;
-3. a white flash;
-4. the brand card: the `brand.mark` tinted white plus `brand.name`, the cursor crew clicking it, and `outro.line` typed out.
+2. the camera dives into the phone until it is exactly the frame width, where the phone's copy of the logo scene sits at 1:1;
+3. the full-size brand card takes over on the identical frame (no flash): the kicker, the cursor crew clicking the logo, and `outro.line` typed out.
 
 `outro: false` ends on the desk; `camera: false` keeps the desk still until the outro.
 

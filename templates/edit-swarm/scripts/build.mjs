@@ -180,8 +180,11 @@ function normalizeClip(input, i, previous) {
 export function timeline(config) {
   let t = 0;
   const clips = config.clips.map((s, i) => { const out = { ...s, index: i, start: t, end: t + s.duration }; t = out.end; return out; });
-  const duration = t, runs = [];
-  clips.forEach((s, i) => { if (!runs.length || runs.at(-1).text !== s.caption) runs.push({ text: s.caption, start: s.start, end: duration }); });
+  // With an outro, the edit ends on one more scene the cursors build: the brand logo, its name typed, the background coming up.
+  // That scene's last frame is the end card, so the dive into the phone lands on it without a cut.
+  const clipsEnd = t, scene = config.outro ? endScene(clipsEnd, [...config.brand.name].length) : null;
+  const duration = scene ? scene.end : clipsEnd, runs = [];
+  clips.forEach((s, i) => { if (!runs.length || runs.at(-1).text !== s.caption) runs.push({ text: s.caption, start: s.start, end: clipsEnd }); });
   runs.forEach((r, k) => {
     if (runs[k + 1]) r.end = runs[k + 1].start;
     if (!r.text) return;
@@ -199,9 +202,14 @@ export function timeline(config) {
     const first = s.type === 'card' ? 'monitor' : typed ? 'caption' : cycle[next++ % cycle.length];
     s.focus = s.duration >= 1.4 ? [first, cycle[next++ % cycle.length]] : [first];
   });
-  // Outro: every cursor rushes EXPORT, the camera dives into the phone preview, a flash, then the brand card.
+  // Outro: every cursor rushes EXPORT, then the camera dives into the phone until its screen (the logo scene) is the frame.
   const outro = config.outro ? { start: duration, dive: duration + 0.7, card: duration + 1.22, end: duration + config.outro.duration } : null;
-  return { clips, runs, duration, total: outro ? outro.end : duration, outro };
+  return { clips, runs, duration, clipsEnd, scene, total: outro ? outro.end : duration, outro };
+}
+// Beats of the logo scene: add the scene, drop the mark, type the name, bring up the background.
+function endScene(start, chars) {
+  const type = start + 0.5, step = Math.min(0.075, 0.9 / chars), bg = type + chars * step + 0.05;
+  return { start, mark: start + 0.32, type, step, bg, end: bg + 0.7 };
 }
 
 // One seeded generator per build keeps every random-looking detail identical between builds.
@@ -246,7 +254,7 @@ const keyline = svgUrl('viewBox="0 0 898 22" preserveAspectRatio="none"><path d=
 
 export function build(input = readConfig(), { write = true } = {}) {
   const config = normalizeConfig(input);
-  const { clips, runs, duration, total, outro } = timeline(config);
+  const { clips, runs, duration, clipsEnd, scene, total, outro } = timeline(config);
   const rand = seeded(11), pick = list => list[Math.floor(rand() * list.length)];
   const anims = [], effects = [], extras = [];
   const A = (k, s, t, extra = {}) => anims.push({ k, s, t: round(Math.max(0, t)), ...extra });
@@ -267,13 +275,17 @@ export function build(input = readConfig(), { write = true } = {}) {
   const bin = shots.slice(0, 3);
   while (bin.length < 3) bin.push(shots[bin.length % shots.length]);
 
+  // The logo scene at 1080×1350: centre glow, mark and name. The monitor, the phone and the end card each hold a copy;
+  // its tweens target classes, so every copy plays in step. Sizes come from character counts so nothing measures a hidden clip.
+  const mark = scene && write ? probe(asset(config.brand.mark)) : { width: 398, height: 240 }, ratio = mark.width / mark.height;
+  const name = config.brand.name, nameSize = Math.round(Math.min(124, 900 / (0.9 * ratio + 0.22 + 0.6 * [...name].length))), logoY = 640;
+  const brandScene = (id = '') => `<span class="ec-bg es-bg"></span><span class="ec-logo"${id} style="top:${logoY - nameSize * 0.6}px;font-size:${nameSize}px">`
+    + `<span class="ec-mark es-mark" style="width:${(nameSize * 0.9 * ratio).toFixed(1)}px;height:${(nameSize * 0.9).toFixed(1)}px;-webkit-mask-image:url('${esc(config.brand.mark)}');mask-image:url('${esc(config.brand.mark)}')"></span>`
+    + `<span class="ec-name">${[...name].map((ch, j) => `<i class="es-l es-l-${j}">${esc(ch)}</i>`).join('')}</span></span>`;
+
   // Monitor media and phone previews are top-level timed clips; everything else is static UI layers driven by the timeline.
   const timed = clips.map(s => {
-    // The last clip stays up through the outro's dive into the phone (the video only as far as the file allows).
-    const hold = outro && s.index === clips.length - 1 ? outro.card + 0.1 - s.end : 0;
-    const keep = s.image || s.type === 'card' ? hold : Math.max(0, Math.min(hold, s.seconds - s.from - s.duration));
-    const timing = `data-start="${fixed(s.start)}" data-duration="${fixed(s.duration + keep)}"`;
-    const pvTiming = `data-start="${fixed(s.start)}" data-duration="${fixed(s.duration + hold)}"`;
+    const timing = `data-start="${fixed(s.start)}" data-duration="${fixed(s.duration)}"`, pvTiming = timing;
     const pos = `background-position:${phonePos(s.crop[0])}`;
     if (s.type === 'card') return `<div id="mv-${s.index}" class="clip cam mv card" ${timing} data-track-index="1"><span class="cd-t">${esc(s.text)}</span>${s.sub ? `<span class="cd-s">${esc(s.sub)}</span>` : ''}</div>`
       + `\n<div id="pv-${s.index}" class="clip cam pv card" ${pvTiming} data-track-index="3"><span class="cd-t" data-layout-ignore>${esc(s.text)}</span>${s.sub ? `<span class="cd-s" data-layout-ignore>${esc(s.sub)}</span>` : ''}</div>`;
@@ -281,24 +293,41 @@ export function build(input = readConfig(), { write = true } = {}) {
       : `<video id="mv-${s.index}" class="clip cam mv" src="${esc(s.media)}" ${timing} data-media-start="${fixed(s.from)}" data-track-index="1" muted playsinline preload="auto"></video>`;
     return tag + `\n<div id="pv-${s.index}" class="clip cam pv" ${pvTiming} data-track-index="3" style="background-image:url('${esc(s.still)}');${pos}"></div>`;
   });
+  if (scene) {
+    // The logo scene in the program (centred in the 9:16 crop) and in the phone (full width); both hold until the end card takes over.
+    const timing = `data-start="${fixed(scene.start)}" data-duration="${fixed(outro.card + 0.1 - scene.start)}"`;
+    // The offset lives in the transform: a fractional top would snap to a whole pixel, which the dive magnifies 17×.
+    const copy = (scale, left, top) => `<span class="endcard escard" data-layout-ignore style="transform:translate(${fixed(left)}px,${fixed(top)}px) scale(${scale.toFixed(6)})">${brandScene()}</span>`;
+    const inMonitor = 180 / 1080, inPhone = L.phone.w / 1080;
+    timed.push(`<div id="mv-end" class="clip cam mv endscene" ${timing} data-track-index="1">${copy(inMonitor, cropX(50) - L.monitor.x - 90, (L.monitor.h - 1350 * inMonitor) / 2)}</div>`
+      + `\n<div id="pv-end" class="clip cam pv endscene" ${timing} data-track-index="3">${copy(inPhone, 0, (L.phone.h - 1350 * inPhone) / 2)}</div>`);
+  }
 
   // Per-clip labels in the header strip and over the monitor switch at each cut.
   const swap = (prefix, values) => values.map((v, i) => `<span class="sw" id="${prefix}-${i}"${i ? ' style="opacity:0"' : ''}>${esc(v)}</span>`).join('');
-  clips.forEach((s, i) => {
-    if (i) { A('set', `#lb-${i - 1}, #ss-${i - 1}`, s.start, { v: { opacity: 0 } }); A('set', `#lb-${i}, #ss-${i}`, s.start, { v: { opacity: 1 } }); }
+  const cutTimes = [...clips.map(s => s.start), ...(scene ? [scene.start] : [])];
+  const labels = [...clips.map(s => s.label), ...(scene ? [`${name.toUpperCase()} / ENDING`] : [])];
+  const statuses = [...clips.map(s => s.status), ...(scene ? ['EXPORT / Ship the short'] : [])];
+  cutTimes.forEach((t, i) => {
+    if (i) { A('set', `#lb-${i - 1}, #ss-${i - 1}`, t, { v: { opacity: 0 } }); A('set', `#lb-${i}, #ss-${i}`, t, { v: { opacity: 1 } }); }
   });
 
   // Every cut hits: the monitor flashes, a pink cut mark drops on the video track, and (with the camera on) the desk punches in.
   const seqX = t => L.seq.x + Math.min(1, t / config.sequence.length) * L.seq.w;
   const marks = [];
-  clips.forEach(s => {
-    if (!s.index) return;
-    A('from', '#flash', s.start, { d: 0.22, f: { opacity: 0.75 }, v: { opacity: 0 }, e: 'power2.out' });
-    A('from', '#mframe', s.start, { d: 0.35, f: { opacity: 1 }, v: { opacity: 0 }, e: 'power2.in' });
-    marks.push(`<i class="razor" id="rz-${marks.length}" style="left:${seqX(s.start).toFixed(1)}px"></i>`);
-    A('from', `#rz-${marks.length - 1}`, s.start, { d: 0.3, f: { opacity: 1, scaleY: 1.8 }, v: { opacity: 0.55, scaleY: 1 }, e: 'power3.out' });
-    effects.push({ name: 'whoosh', at: s.start - 0.16 }, { name: 'hit', at: s.start });
+  cutTimes.forEach((t, i) => {
+    if (!i) return;
+    A('from', '#flash', t, { d: 0.22, f: { opacity: 0.75 }, v: { opacity: 0 }, e: 'power2.out' });
+    A('from', '#mframe', t, { d: 0.35, f: { opacity: 1 }, v: { opacity: 0 }, e: 'power2.in' });
+    marks.push(`<i class="razor" id="rz-${marks.length}" style="left:${seqX(t).toFixed(1)}px"></i>`);
+    A('from', `#rz-${marks.length - 1}`, t, { d: 0.3, f: { opacity: 1, scaleY: 1.8 }, v: { opacity: 0.55, scaleY: 1 }, e: 'power3.out' });
+    effects.push({ name: 'whoosh', at: t - 0.16 }, { name: 'hit', at: t });
   });
+  if (scene) {
+    // The new ENDING block on the video track, from the scene to the end of the short.
+    marks.push(`<span class="endblk" id="endblk" data-layout-ignore style="left:${seqX(scene.start).toFixed(1)}px;width:${(seqX(total) - seqX(scene.start)).toFixed(1)}px">${esc(name.toUpperCase())} · ENDING</span>`);
+    A('from', '#endblk', scene.start - 0.1, { d: 0.32, f: { scaleX: 0, opacity: 1 }, v: { scaleX: 1 }, e: 'expo.out' });
+  }
   if (config.camera) {
     let shot = camera(clips[0].focus[0]);
     A('set', '.cam', 0, { v: shot });
@@ -313,6 +342,27 @@ export function build(input = readConfig(), { write = true } = {}) {
       if (second && s.duration >= 1.4) A('to', '.cam', s.start + s.duration / 2, { d: 0.55, v: camera(second), e: 'power3.inOut' });
       shot = target;
     });
+    if (scene) {
+      // Punch into the monitor for the logo scene.
+      const over = camera('monitor', 1.35);
+      A('to', '.cam', scene.start, { d: 0.1, v: { scale: over.scale, x: round(over.x), y: round(over.y) }, e: 'power2.out' });
+      A('to', '.cam', scene.start + 0.1, { d: 0.45, v: camera('monitor'), e: 'power3.out' });
+    }
+  }
+
+  // Logo scene: the mark drops in, the name types letter by letter (also in the inspector field), then the background comes up.
+  if (scene) {
+    A('set', '.capwrap, .capphone', scene.start, { v: { opacity: 0 } });
+    A('from', '.es-mark', scene.mark, { d: 0.42, f: { opacity: 0, scale: 1.8, rotation: -10 }, v: { opacity: 1, scale: 1, rotation: 0 }, e: 'back.out(1.8)' });
+    [...name].forEach((ch, j) => {
+      const t = scene.type + j * scene.step;
+      A('set', `.es-l-${j}`, t, { v: { opacity: 1 } });
+      A('from', `.es-l-${j}`, t, { d: 0.2, f: { scale: 1.7, y: -14, color: config.colors.accent }, v: { scale: 1, y: 0, color: '#FFFFFF' }, e: 'back.out(2.4)' });
+      A('set', `#fc-end .ce-${j}`, t, { v: { display: 'inline-block' } });
+      if (ch.trim()) effects.push({ name: 'tick', at: t });
+    });
+    A('from', '.es-bg', scene.bg, { d: 0.55, f: { opacity: 0, scale: 0.6 }, v: { opacity: 1, scale: 1 }, e: 'power2.out' });
+    effects.push({ name: 'click', at: scene.mark }, { name: 'whoosh', at: scene.bg - 0.12 });
   }
 
   // Captions: the same characters in the program box, the inspector field and the phone; each change types out with a pop.
@@ -332,6 +382,12 @@ export function build(input = readConfig(), { write = true } = {}) {
       if (ch.trim()) effects.push({ name: 'tick', at: t });
     });
   });
+  if (scene) {
+    // The inspector field switches to the brand name, which types with the scene.
+    capSets.fc.push(`<span class="cap ty" id="fc-end" style="opacity:0">${[...name].map((ch, j) => `<i class="ce-${j}">${esc(ch)}</i>`).join('')}</span>`);
+    A('set', `#fc-${runs.length - 1}`, scene.start, { v: { opacity: 0 } });
+    A('set', '#fc-end', scene.start, { v: { opacity: 1 } });
+  }
 
   // ---- Cursors ------------------------------------------------------------------------------------
   const cursors = config.cursors.map((c, i) => ({ i, on: Boolean(c), color: c?.color ?? config.colors.accent, x: 0, y: 0, t: 0 }));
@@ -367,11 +423,26 @@ export function build(input = readConfig(), { write = true } = {}) {
     A('to', g, tc + 0.04, { d: 0.3, v: { x: round(drop[0] - off[0]), y: round(drop[1] - off[1]), scale: 0.86, rotation: -4 }, e: 'power3.inOut' });
     move(c, tc + 0.04, ...drop, 0.3);
     A('to', g, tc + 0.34, { d: 0.16, v: { opacity: 0, scale: 0.7 }, e: 'power1.in' });
-    for (let t = tc + 0.42; t < Math.min(duration - 0.2, (cuts[cuts.indexOf(s) + 1]?.start ?? duration) - 0.6); t += 0.32 + rand() * 0.15) {
+    const free = scene ? scene.start - 0.4 : duration;
+    for (let t = tc + 0.42; t < Math.min(free - 0.2, (cuts[cuts.indexOf(s) + 1]?.start ?? free) - 0.6); t += 0.32 + rand() * 0.15) {
       const k = Math.floor(rand() * 3), [bx, by] = thumbCentre(k);
       const end = move(c, t, bx + (rand() - 0.5) * 70, by + (rand() - 0.5) * 30, 0.24);
       if (rand() < 0.5) ring(c, end);
     }
+  }
+  if (scene) {
+    // Adds the ENDING scene at the end of the video track, then drags the brand mark from it onto the monitor.
+    const c = select, plus = [seqX(scene.start) + 18, L.seq.video + 18], drop = [cropX(50), L.monitor.y + L.monitor.h * 0.47];
+    move(c, Math.max(c.t, scene.start - 0.4), ...plus, 0.26);
+    ring(c, scene.start - 0.1, true);
+    ghosts.push(`<span class="ghost lghost" id="lghost" data-layout-ignore aria-hidden="true"><i style="-webkit-mask-image:url('${esc(config.brand.mark)}');mask-image:url('${esc(config.brand.mark)}')"></i></span>`);
+    const d = scene.mark - scene.start - 0.06;
+    A('set', '#lghost', scene.start + 0.02, { v: { x: round(plus[0] - 46), y: round(plus[1] - 26), opacity: 0.95, scale: 0.6, rotation: 0 } });
+    A('to', '#lghost', scene.start + 0.04, { d: round(d), v: { x: round(drop[0] - 46), y: round(drop[1] - 26), scale: 1, rotation: -5 }, e: 'power3.inOut' });
+    A('to', '#lghost', scene.mark - 0.02, { d: 0.12, v: { opacity: 0, scale: 1.25 }, e: 'power1.in' });
+    move(c, scene.start + 0.04, ...drop, d);
+    ring(c, scene.mark);
+    for (let t = scene.mark + 0.3; t < duration - 0.2; t += 0.36 + rand() * 0.15) move(c, t, drop[0] + 70 + (rand() - 0.5) * 60, drop[1] + 40 + (rand() - 0.5) * 50, 0.26);
   }
 
   // 02 Type: follows the caret while a caption types, then works the caption box's resize handles.
@@ -383,7 +454,15 @@ export function build(input = readConfig(), { write = true } = {}) {
     move(type, r.typeStart, fieldEnd(r.text, [...r.text].length), L.field.y + 30, r.typeEnd - r.typeStart, { ease: 'none' });
     ring(type, move(type, r.typeEnd + 0.06, ...corners[0], 0.32));
   }
-  for (let t = type.t + 0.1; t < duration - 0.25; t += 0.42) { const [x, y] = pick(corners); ring(type, move(type, t, x + (rand() - 0.5) * 10, y + (rand() - 0.5) * 8, 0.28)); }
+  for (let t = type.t + 0.1; t < (scene ? scene.type - 0.45 : duration - 0.25); t += 0.42) { const [x, y] = pick(corners); ring(type, move(type, t, x + (rand() - 0.5) * 10, y + (rand() - 0.5) * 8, 0.28)); }
+  if (scene) {
+    // Types the brand name into the field while it types into the scene.
+    const typed = [...name].length;
+    move(type, scene.type - 0.22, fieldEnd(name, 0), L.field.y + 30, 0.2);
+    move(type, scene.type, fieldEnd(name, typed), L.field.y + 30, typed * scene.step, { ease: 'none' });
+    ring(type, type.t + 0.04);
+    for (let t = type.t + 0.3; t < duration - 0.2; t += 0.42) move(type, t, fieldEnd(name, typed) + (rand() - 0.5) * 30, L.field.y + 26 + (rand() - 0.5) * 14, 0.26);
+  }
 
   // 03 Size: drags the caption size slider once the first caption has typed; the program caption grows with it.
   const size = config.caption.size, knob = v => L.slider.x + (v - L.slider.min) / (L.slider.max - L.slider.min) * L.slider.w;
@@ -439,6 +518,8 @@ export function build(input = readConfig(), { write = true } = {}) {
       for (; t + 0.3 < s.end; t += 0.34) pan(t, round(s.crop[0] + (rand() - 0.5) * 3.4), 0.26, 'power2.inOut');
     }
   }
+  // The logo scene is framed dead centre and the crop holds still, so the phone shows exactly the end card.
+  if (scene) { ring(reframe, scene.start + 0.06); pan(scene.start + 0.06, 50, 0.32, 'expo.out'); }
 
   // 07 Trim: drags the pink selection on the video track.
   const trimW = 58, trimStart = L.seq.x + L.seq.w * 0.62;
@@ -541,7 +622,7 @@ export function build(input = readConfig(), { write = true } = {}) {
     }
   });
 
-  // ---- Outro: rush EXPORT, dive into the phone, flash, brand card with the whole cursor crew ---------
+  // ---- Outro: rush EXPORT, dive into the phone until the logo scene is the frame, then the cursor crew --
   const endcard = [], endInitial = [];
   if (outro) {
     const O = outro.start, E = outro.card, live = cursors.filter(c => c.on);
@@ -554,25 +635,23 @@ export function build(input = readConfig(), { write = true } = {}) {
     });
     A('to', '.cam', O, { d: 0.42, v: camera('output'), e: 'power3.inOut' });
     A('from', '#exfill', O + 0.38, { d: 0.3, f: { scaleX: 0, opacity: 1, backgroundColor: rgba(config.colors.accent, 0.9) }, v: { scaleX: 1 }, e: 'power2.in' });
-    // Dive: scale every layer until the phone screen fills the frame.
-    const P = [L.phone.x + L.phone.w / 2, L.phone.y + L.phone.h / 2], zoom = 17;
-    A('to', '.cam', outro.dive, { d: round(E - outro.dive), v: { scale: zoom, x: round(-zoom * (P[0] - 540)), y: round(-zoom * (P[1] - 675)) }, e: 'expo.in' });
+    // Dive: scale every layer until the phone screen is exactly the frame width. The phone's copy of the logo scene then
+    // sits at 1:1 where the end card starts, so the end card takes over without a visible cut.
+    const P = [L.phone.x + L.phone.w / 2, L.phone.y + L.phone.h / 2], zoom = 1080 / L.phone.w;
+    A('to', '.cam', outro.dive, { d: round(E - outro.dive), v: { scale: zoom, x: round(-zoom * (P[0] - 540)), y: round(-zoom * (P[1] - 675)) }, e: 'power3.inOut' });
+    // The phone bezel fades as the camera passes through it, so no sliver of it is left at the frame edge.
+    A('to', '.phone', outro.dive + (E - outro.dive) * 0.45, { d: round((E - outro.dive) * 0.4), v: { opacity: 0 }, e: 'power1.in' });
     effects.push({ name: 'whoosh', at: E - 0.3 }, { name: 'hit', at: E });
-    A('from', '#outflash', E - 0.05, { d: 0.05, f: { opacity: 0 }, v: { opacity: 1 }, e: 'none' });
-    A('to', '#outflash', E + 0.02, { d: 0.45, v: { opacity: 0 }, e: 'power2.out' });
     A('set', '#ui, #over, #cursors', E + 0.12, { v: { visibility: 'hidden' } });
 
-    // Brand card. Sizes come from character counts so nothing measures a hidden clip.
-    const mark = write ? probe(asset(config.brand.mark)) : { width: 398, height: 240 }, ratio = mark.width / mark.height;
-    const name = config.brand.name, nameSize = Math.round(Math.min(124, 900 / (0.9 * ratio + 0.22 + 0.6 * [...name].length)));
+    // End card: the logo scene as it finished, plus the corner glow and scan lines, which come up only after the takeover.
     const line = config.outro.line, lineSize = Math.round(Math.min(66, 940 / Math.max(1, [...line].reduce((w, ch) => w + (ch === ' ' ? 0.25 : 0.52), 0))));
-    const logoY = 640, wave = `<span class="ec-wave" id="ecw"></span>`;
-    endcard.push(`<span class="ec-glow"></span>${wave}`);
+    endcard.push(`<span class="ec-corner" id="ecc"></span><span class="ec-glow" id="ecg"></span>`, brandScene(' id="ecl"'), `<span class="ec-wave" id="ecw"></span>`);
     if (config.outro.kicker) endcard.push(`<span class="ec-kick" id="eck">${esc(config.outro.kicker)}</span>`);
-    endcard.push(`<span class="ec-logo" id="ecl" style="top:${logoY - nameSize * 0.6}px;font-size:${nameSize}px"><span class="ec-mark" style="width:${(nameSize * 0.9 * ratio).toFixed(1)}px;height:${(nameSize * 0.9).toFixed(1)}px;-webkit-mask-image:url('${esc(config.brand.mark)}');mask-image:url('${esc(config.brand.mark)}')"></span><span class="ec-name">${esc(name)}</span></span>`);
     if (line) endcard.push(`<span class="ec-line" id="ecline" style="font-size:${lineSize}px">${[...line].map((ch, j) => `<i id="el-${j}">${esc(ch)}</i>`).join('')}</span>`);
+    A('from', '#ecc, #ecg', E + 0.1, { d: 0.7, f: { opacity: 0 }, v: { opacity: 1 }, e: 'power1.out' });
     A('from', '#eck', E + 0.12, { d: 0.45, f: { opacity: 0, y: 26, letterSpacing: '0.8em' }, v: { opacity: 1, y: 0, letterSpacing: '0.42em' }, e: 'power3.out' });
-    A('from', '#ecl', E + 0.22, { d: 0.55, f: { opacity: 0, scale: 0.55, filter: 'blur(18px)' }, v: { opacity: 1, scale: 1, filter: 'blur(0px)' }, e: 'back.out(1.7)' });
+    A('from', '#ecw', E, { d: 0.6, f: { scale: 0.3, opacity: 0.8 }, v: { scale: 3.4, opacity: 0 }, e: 'power2.out' });
     // The crew flies in from off-frame, lands in arcs above and below the logo, then everyone clicks it at once.
     const click = E + 0.74;
     live.forEach((c, n) => {
@@ -638,7 +717,7 @@ export function build(input = readConfig(), { write = true } = {}) {
   const tokens = {
     DURATION: fixed(total), ACCENT: config.colors.accent, TEAL: config.colors.teal, GREEN: config.colors.green, GLOW: config.colors.glow,
     PROJECT: esc(h.project), MODE: esc(h.mode), TITLE: esc(h.title), TAG: esc(h.tag), SUB: esc(h.sub), SLOGAN: h.slogan.map(esc).join('<br>'), STEP: esc(h.step),
-    STATUSES: swap('ss', clips.map(s => s.status)), LABELS: swap('lb', clips.map(s => s.label)), MONITOR_TITLE: esc(config.monitor.title), CREDIT: esc(config.monitor.credit),
+    STATUSES: swap('ss', statuses), LABELS: swap('lb', labels), MONITOR_TITLE: esc(config.monitor.title), CREDIT: esc(config.monitor.credit),
     CROP_X: (cropX(crop0) - 90).toFixed(1), CROP_V: crop0.toFixed(1),
     CAP_PROGRAM: capSets.pc.join(''), CAP_FIELD: capSets.fc.join(''), CAP_PHONE: capSets.qc.join(''),
     CAP_SCALE: (size.from / size.to).toFixed(4), SIZE_V: size.from, KNOB_X: (knob(size.from) - 4.5).toFixed(1),

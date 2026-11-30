@@ -65,14 +65,28 @@ The straight copy read as too calm, so the template pushes past the reference:
 
 ## Outro (added)
 
-The reference is a fragment with no ending; the template adds a YouMind outro (`outro`, default 4.2 s after the last clip):
+The reference is a fragment with no ending. The template adds a YouMind ending in two parts. First the cursors build one more scene in the editor, a logo scene, so the edit's last frame is the brand card itself. Then the outro dives into the phone and lands on that frame without a cut.
+
+**Logo scene** (as long as its beats need: 1.78 s for "YouMind"):
 
 | Time after last clip (s) | Beat |
 | --- | --- |
+| −0.40–0.00 | `01 Select` clicks the end of the video track; a pink "YOUMIND · ENDING" block grows from the playhead to the end of the short. |
+| 0.00 | Cut to the scene (flash, razor mark, whoosh and hit, camera punch into the monitor). The crop centres and holds still. The program and phone captions clear. |
+| 0.00–0.32 | `01 Select` drags the brand mark from the new block onto the monitor; the mark drops in (×1.8 → 1, a small turn). |
+| 0.50– | The name types letter by letter (pink pop to white, a tick each) in the scene and in the inspector field, with `02 Type` on the caret. |
+| +0.05 after typing | The centre glow comes up (0.55 s). The frame holds 0.7 s, then the outro starts. |
+
+The scene is one 1080×1350 card. The monitor holds a copy scaled into the 9:16 crop, the phone holds a copy at its full width, and the end card is the full-size original. Their tweens target classes, so every copy plays in step.
+
+**Outro** (`outro.duration`, default 4.2 s after the scene):
+
+| Time after scene (s) | Beat |
+| --- | --- |
 | 0.00–0.45 | Every cursor rushes the EXPORT bar and clicks. The camera swings to the output panel and the bar fills pink. |
-| 0.70–1.22 | Dive: every layer scales (expo.in) to ×17 about the phone screen until the phone's picture and pink caption fill the frame. The last clip is held on screen through it. |
-| 1.17–1.67 | White flash covers the cut to the brand card. |
-| 1.22–1.96 | Brand card: <br>• `MADE WITH` kicker <br>• the mark (`brand.mark`, masked white) and `YouMind` deblur in <br>• the whole cursor crew flies in from off-frame and lands in arcs above and below |
+| 0.70–1.22 | Dive: every layer scales (power3.inOut) about the phone screen to ×1080/64, where the phone is exactly the frame width and its copy of the logo scene sits at 1:1. The phone bezel fades as the camera passes it. |
+| 1.22 | The full-size end card takes over on the identical frame (no flash), a ring marks the music drop. The corner glow and scan lines fade up, then the `MADE WITH` kicker. |
+| 1.27–1.96 | The whole cursor crew flies in from off-frame and lands in arcs above and below the logo. |
 | 1.96 | Everyone clicks the logo at once: rings, a pink shockwave, the logo punches, low hit. |
 | 2.08– | `outro.line` types out with the caption pop and holds to the end (≥ 2 s on screen). |
 
