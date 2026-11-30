@@ -198,6 +198,20 @@ pnpm tts --jobs /絕對路徑/旁白.json --ref-audio /絕對路徑/我的聲音
 - **輸出：** 24 kHz 單聲道，副檔名決定格式（`.wav`、`.mp3`、`.flac`）。
 - **重跑：** 一句念到 `--max-seconds`（預設 30 秒）通常代表模型在亂念，會自動重抽最多 `--tries` 次（預設 3）。`--seed` 讓結果可重現。
 
+## 用 YouMind CLI 產生影片與音訊
+
+`@youmind-ai/cli`（root devDependency，固定 0.0.7）用 YouMind OpenAPI 呼叫 Seedance、ElevenLabs 這類影片／音訊生成。需要 `YOUMIND_API_KEY` 環境變數（或 `--api-key`）。
+
+OpenAPI 沒有直接叫 Seedance 或 ElevenLabs 的端點：生成是透過 `createChat` 交給 YouMind AI 執行，產出的檔案再用 `download` 取得 CDN 下載網址。
+
+```sh
+pnpm youmind search                 # 列出所有 API
+pnpm youmind info createChat        # 查看參數
+pnpm youmind call createChat --message "用 Seedance 生成一段 5 秒的直式影片：……"
+pnpm youmind call listMessages --chatId <chat-id>   # 找出產生的檔案 ID
+pnpm youmind call download --id <file-id>           # 取得 downloadUrl
+```
+
 ## 常用指令
 
 | 指令 | 用途 |

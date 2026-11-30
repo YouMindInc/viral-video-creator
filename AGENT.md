@@ -668,6 +668,7 @@ the template. The ProRes file is about 30 MB per second; `pnpm clean:editorial-e
 | `templates/editorial-explainer/assets/persona/` | Cutout layers (`sam2-<hash>.webm`), `prepared.json`, `sam2-tests/`. |
 | `renders/editorial-explainer/<timestamp>-<id>/` | One folder per run: `job.json`, `render.log`, `template.json`, `preview/`, and `video.mp4` for a final render. Gitignored. |
 | `tools/sam2/` | SAM2 Core ML person cutout. |
+| `pnpm youmind` | YouMind CLI (`@youmind-ai/cli`) for AI video and audio generation (Seedance, ElevenLabs, …). There is no direct endpoint for them: run `pnpm youmind call createChat --message "<what to generate, naming the model>"`, read the result with `listMessages --chatId`, then `download --id` for the CDN URL. Needs `YOUMIND_API_KEY`. |
 | `scripts/setup.mjs` | Installs and checks every dependency. |
 
 ## Cleaning up

@@ -20,6 +20,7 @@
     "download:whisper": "node scripts/setup.mjs --download whisper",
     "align:subtitles": "node scripts/align-subtitles.mjs",
     "tts": "node scripts/tts.mjs",
+    "youmind": "youmind",
     "start": "pnpm dev:editorial-explainer",
     "generate:editorial-explainer": "node templates/editorial-explainer/scripts/generate.mjs",
     "clean:editorial-explainer": "node templates/editorial-explainer/scripts/clean.mjs",
@@ -68,5 +69,8 @@
     "test:setup": "node --test scripts/setup.test.mjs",
     "verify": "node scripts/verify-monorepo.mjs"
   },
-  "packageManager": "pnpm@10.14.0"
+  "packageManager": "pnpm@10.14.0",
+  "devDependencies": {
+    "@youmind-ai/cli": "0.0.7"
+  }
 }

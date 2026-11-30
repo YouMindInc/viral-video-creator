@@ -6,7 +6,11 @@ settings:
 
 importers:
 
-  .: {}
+  .:
+    devDependencies:
+      '@youmind-ai/cli':
+        specifier: 0.0.7
+        version: 0.0.7
 
   templates/edit-swarm:
     dependencies:
@@ -417,6 +421,10 @@ packages:
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
+
+  '@youmind-ai/cli@0.0.7':
+    resolution: {integrity: sha512-8KEhovgOOuoPI1dzg4eRIXkSo4Hy04KXedNZzDSyNYNGfH1leT07LuD6xjMx1dIKxsLaREf7uGPZGmFskr5Nng==}
+    hasBin: true
 
   acorn@8.19.0:
     resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
@@ -901,6 +909,8 @@ snapshots:
       yauzl: 3.4.0
 
   '@swc/helpers@0.5.24': {}
+
+  '@youmind-ai/cli@0.0.7': {}
 
   acorn@8.19.0: {}
 
