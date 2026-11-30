@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { compose, wav } from './music.mjs';
 
 export const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const require = createRequire(path.join(root, 'package.json'));
@@ -631,7 +632,7 @@ export function build(input = readConfig(), { write = true } = {}) {
       + `<circle class="node" cx="${c.start[0]}" cy="${c.start[1]}" r="3.5"/><circle class="node" cx="${c.end[0]}" cy="${c.end[1]}" r="3.5"/><circle id="h${key}" class="hnd" cx="${c.spots[0][0]}" cy="${c.spots[0][1]}" r="5"/>`).join('') + '</svg>';
 
   const initial = cursors.filter(c => c.on).map(c => ({ s: `#cu-${c.i}`, x: round(c.home[0]), y: round(c.home[1]) }));
-  const soundtrack = mixdown(config, effects, total, write);
+  const soundtrack = mixdown(config, effects, total, write, outro ? { drop: outro.card, build: outro.start } : {});
   const plan = { duration: round(total), seqLength: config.sequence.length, seqW: L.seq.w, anims, initial: [...initial, ...endInitial] };
   const h = config.header;
   const tokens = {
@@ -657,7 +658,7 @@ export function build(input = readConfig(), { write = true } = {}) {
   fs.copyFileSync(require.resolve('gsap/dist/gsap.min.js'), path.join(root, 'assets/vendor/gsap.min.js'));
   fs.writeFileSync(path.join(root, 'index.html.tmp'), page);
   fs.renameSync(path.join(root, 'index.html.tmp'), path.join(root, 'index.html'));
-  console.log(`Built edit-swarm: ${total.toFixed(2)}s, ${clips.length} clips${outro ? ' + outro' : ''}, ${initial.length} cursors, ${runs.filter(r => r.text).length} typed captions, camera ${config.camera ? 'on' : 'off'}, ${effects.length} sound effects${config.music.file ? ', music ' + config.music.file : ''}.`);
+  console.log(`Built edit-swarm: ${total.toFixed(2)}s, ${clips.length} clips${outro ? ' + outro' : ''}, ${initial.length} cursors, ${runs.filter(r => r.text).length} typed captions, camera ${config.camera ? 'on' : 'off'}, ${effects.length} sound effects${config.music.volume > 0 ? ', music ' + (config.music.file || 'built-in 128 BPM track') : ''}.`);
   return { config, metadata, html: page };
 }
 
@@ -679,24 +680,41 @@ function generated(name, source, write) {
   }
   return relative;
 }
-// The user's music (looped and faded) plus the interface sounds in one file, cached by its inputs.
-export function mixdown(config, effects, duration, write = true) {
+// The built-in track (scripts/music.mjs), timed to the cues and cached by them and the synth's source.
+function builtInMusic(duration, cues, write) {
+  const source = fs.readFileSync(path.join(root, 'scripts/music.mjs'), 'utf8');
+  const relative = `assets/audio/music-${hash([source, duration.toFixed(3), cues]).slice(0, 12)}.wav`, target = path.join(root, relative);
+  if (write && !fs.existsSync(target)) {
+    const { left, right } = compose({ duration, ...cues });
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target + '.tmp', wav(left, right));
+    fs.renameSync(target + '.tmp', target);
+  }
+  return relative;
+}
+// Music (the user's file looped and faded, or the built-in track) plus the interface sounds in one file, cached by its inputs.
+export function mixdown(config, effects, duration, write = true, cues = {}) {
   const parts = [];
-  if (config.music.file && config.music.volume > 0) parts.push({ file: config.music.file, at: 0, volume: config.music.volume, music: true });
+  // The built-in track is mastered hot; half level sits it just above the interface sounds.
+  if (config.music.volume > 0) parts.push(config.music.file
+    ? { file: config.music.file, at: 0, volume: config.music.volume, music: true, loop: true }
+    : { file: builtInMusic(duration, cues, write), at: 0, volume: config.music.volume * 0.5, music: true });
   if (config.sfx) for (const e of effects) parts.push({ file: generated(e.name, synth[e.name], write), at: Math.max(0, e.at), volume: levels[e.name] });
   if (!parts.length) return null;
   const stamp = file => write ? fs.statSync(asset(file)).mtimeMs : 0;
   // Music is loudness-normalised; interface sounds alone keep their level and only pass the limiter.
-  const master = config.music.file ? 'loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.95' : 'alimiter=limit=0.9';
+  const master = parts.some(p => p.music) ? 'loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.95' : 'alimiter=limit=0.9';
   const relative = 'assets/audio/mix-' + hash([parts.map(p => [p.file, stamp(p.file), p.at.toFixed(3), p.volume]), duration.toFixed(3), master]) + '.m4a';
   const target = path.join(root, relative);
   if (!write || fs.existsSync(target)) return relative;
   const args = ['-v', 'error', '-y'], chains = [], labels = [];
   parts.forEach((p, i) => {
-    if (p.music) args.push('-stream_loop', '-1');
+    if (p.loop) args.push('-stream_loop', '-1');
     args.push('-i', asset(p.file));
     const ms = Math.round(p.at * 1000), fade = Math.max(0, duration - 1.5).toFixed(3);
-    chains.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${p.volume.toFixed(3)}` + (p.music ? `,atrim=0:${duration.toFixed(3)},afade=t=out:st=${fade}:d=1.5` : `,adelay=${ms}|${ms}`) + `[a${i}]`);
+    // The built-in track already ends on its own ring-out; only the user's music gets the fade.
+    const tail = p.music ? `,atrim=0:${duration.toFixed(3)}` + (p.loop ? `,afade=t=out:st=${fade}:d=1.5` : '') : `,adelay=${ms}|${ms}`;
+    chains.push(`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${p.volume.toFixed(3)}${tail}[a${i}]`);
     labels.push(`[a${i}]`);
   });
   chains.push(`${labels.join('')}amix=inputs=${labels.length}:normalize=0:dropout_transition=0,${master},apad,atrim=0:${duration.toFixed(3)}[out]`);

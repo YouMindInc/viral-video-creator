@@ -608,7 +608,7 @@ Fields are in `templates/edit-swarm/README.md`; the scene-by-scene source analys
    - three media clips of about 0.8 / 1.6 / 0.8 s;
    - the `caption` on the first media clip.
 3. Set `crop` (X centre %, or `[from, to]` to pan) so the 9:16 box sits on the subject.
-4. Run `pnpm build:edit-swarm`, or `node templates/edit-swarm/scripts/build.mjs --config <file>` for another config.
+4. Run `pnpm build:edit-swarm`, or `node templates/edit-swarm/scripts/build.mjs --config <file>` for another config. Without `music.file` it synthesises a 128 BPM track whose drop lands on the brand card; `music.volume: 0` leaves only the interface sounds.
 
 **Preview:**
 - **Stills:** take one at each cut + 0.3 s, and at the outro's card + 1.5 s. The build's `metadata.clips` and `metadata.outro` have the times.
