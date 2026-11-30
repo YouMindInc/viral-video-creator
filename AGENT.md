@@ -1,6 +1,6 @@
 # AGENT.md — operating guide for `viral-video-creator`
 
-The repo has eight templates. Pick one from the user's material, or ask once if it's unclear.
+The repo has nine templates. Pick one from the user's material, or ask once if it's unclear.
 - **editorial-explainer:** sections 1–4 below.
 - **prompt-recipe:** an AI result shown as a recipe card, then a YouMind end card with a spoken comment line. See "Prompt Recipe" near the end.
 - **quickcut-tutorial:** a talking-head tutorial with fast cutaways. See "Quick-Cut Tutorial" near the end.
@@ -9,6 +9,7 @@ The repo has eight templates. Pick one from the user's material, or ask once if 
 - **launch-teaser:** a wordless "Introducing X" app trailer with phone and widget mock-ups, made from text only. See "Launch Teaser" near the end.
 - **feature-launch:** a music-only landscape (1920×1080) feature launch: hook over real covers, a black title card, the product home screen turning a connector on, five query → result demos, a question grid and a toggle end card. See "Feature Launch" near the end.
 - **prompt-anthem:** a calm landscape (1920×1080) brand film for an AI tool: "You. Just you.", self-typing prompts, results blooming out of a dot field, screen recordings in floating windows. See "Prompt Anthem" near the end.
+- **edit-swarm:** a 4:5 (1080×1350, 60 fps) editing-desk short: eighteen named cursors drag clips in, type the caption, ride a 9:16 reframe box and poke every panel while the footage hard-cuts and the camera punches in, then a dive into the output phone and a YouMind end card. See "Edit Swarm" near the end.
 
 The editorial-explainer template turns two videos and a few lines of text into a finished 1080×1920 short:
 **top** = product / share-content video, **middle** = headline and subtitles, **bottom** = a talking person,
@@ -565,6 +566,59 @@ Fields are in `templates/feature-launch/README.md`; the scene-by-scene source an
 **Final:** `pnpm render:feature-launch`. Add `--video-frame-format png` to a direct `hyperframes render` when ads use screen recordings.
 
 `assets/inputs/replica/replica.json` is a frame-matched rebuild of the source film. Its media is cut from the reference, so it isn't in git. Use it to check timing changes side by side.
+
+## Edit Swarm (`templates/edit-swarm`)
+
+A **4:5** (1080×1350, 60 fps) short of an editing desk. The layout never changes:
+- program monitor with a 9:16 crop box and a caption box;
+- media bin;
+- inspector with a size slider and easing curves;
+- output phone;
+- a four-track sequence;
+- a toolkit list of 5–20 tools.
+
+The program picture hard-cuts through `clips` underneath the UI. On every cut:
+- the monitor flashes;
+- a pink cut mark drops on the video track;
+- the camera punches in on the beat's panel (`focus`, or automatic: the caption while it types, then inspector → timeline → output → monitor → toolkit).
+
+`cursors` lists 8–24 named cursors (the sample has 18):
+- **The first eight have fixed jobs:** select (drags each next clip from the bin), type (follows the caret), size, easing, keyframe, reframe (holds the crop), trim, audio.
+- **The rest roam:** they hop between hotspots and trigger them — tool underlines, bin drags into the timeline, caption blocks, marquee selections, keyframe and export buttons.
+
+The `outro` (default 4.2 s):
+1. every cursor rushes EXPORT;
+2. the camera dives into the phone;
+3. a white flash;
+4. the brand card: the `brand.mark` tinted white plus `brand.name`, the cursor crew clicking it, and `outro.line` typed out.
+
+`outro: false` ends on the desk; `camera: false` keeps the desk still until the outro.
+
+Fields are in `templates/edit-swarm/README.md`; the scene-by-scene source analysis is in `BREAKDOWN.md`.
+
+**Ask for:**
+1. two to four clips or stills (required);
+2. the caption line, 40 characters or fewer (required);
+3. the header title, tag and slogan, the toolkit list, and the outro line. The default tool list is this repo's toolchain.
+
+**Build it (no user input):**
+1. Copy the files into `templates/edit-swarm/assets/inputs/`.
+2. Keep the reference shape:
+   - a ~0.4 s `card` clip;
+   - three media clips of about 0.8 / 1.6 / 0.8 s;
+   - the `caption` on the first media clip.
+3. Set `crop` (X centre %, or `[from, to]` to pan) so the 9:16 box sits on the subject.
+4. Run `pnpm build:edit-swarm`, or `node templates/edit-swarm/scripts/build.mjs --config <file>` for another config.
+
+**Preview:**
+- **Stills:** take one at each cut + 0.3 s, and at the outro's card + 1.5 s. The build's `metadata.clips` and `metadata.outro` have the times.
+- **Live player:** `--port 3027`.
+- **Check that:**
+  - the 9:16 box sits on the subject;
+  - the caption fits its box;
+  - the outro line fits on one line.
+
+**Final:** `pnpm render:edit-swarm`.
 
 ## Manual SAM2 (face not detected, wrong mask, person size)
 

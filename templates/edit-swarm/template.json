@@ -1,0 +1,36 @@
+{
+  "header": {
+    "project": "PROJECT / YOUMIND_CLIPS",
+    "mode": "EDIT PREVIEW",
+    "title": "CLIP STUDIO",
+    "tag": "/ 01",
+    "sub": "YOUMIND × 20 OPEN-SOURCE TOOLS",
+    "slogan": ["CLIP IT.", "SHIP IT."],
+    "step": "01 / CAPTURE"
+  },
+  "monitor": { "title": "PROGRAM / SOURCE_01", "credit": "yt-dlp × FFmpeg" },
+  "clips": [
+    { "type": "card", "text": "YOUMIND", "sub": "PRESENTS", "label": "YOUMIND / INTRO", "duration": 0.37, "crop": 46.5, "status": "DROP / Bring the source in" },
+    { "media": "assets/sample/kitten-close.mp4", "label": "GIANT KITTEN / TAKE 1", "caption": "THIS KITTEN HITS DIFFERENT", "duration": 0.8, "crop": [46.5, 47.5] },
+    { "media": "assets/sample/kitten-city.mp4", "label": "GIANT KITTEN / TAKE 2", "duration": 1.55, "crop": [44, 41.3], "status": "NEXT CLIP / Bring the source in" },
+    { "media": "assets/sample/gradient.mp4", "label": "YOUMIND / B-ROLL", "duration": 0.78, "crop": 55.6, "status": "DROP / Bring the source in" }
+  ],
+  "caption": { "placeholder": "NEW CAPTION", "speed": 28, "size": { "from": 36, "to": 43 } },
+  "sequence": { "name": "SHORT_01", "length": 30, "captions": ["THIS KITTEN HITS", "CLIP THAT", "CHECK THE CROP", "ONLY ON YOUMIND", "RUN IT BACK", "READY TO SHIP"] },
+  "toolkit": {
+    "title": "THE CLIPPING TOOLKIT / 20 REPOS",
+    "badge": "YOUMIND",
+    "items": ["HyperFrames", "GSAP", "FFmpeg", "yt-dlp", "SAM 2", "Qwen3-TTS", "faster-whisper", "WhisperX", "PySceneDetect", "Auto-Editor", "MoviePy", "OpenCV", "MediaPipe", "Silero VAD", "Subtitle Edit", "LosslessCut", "OBS Studio", "Remotion", "Lottie", "Shotcut"]
+  },
+  "cursors": [
+    { "label": "01 Select" }, { "label": "02 Type" }, { "label": "03 Size" }, { "label": "04 Easing" }, { "label": "05 Keyframe" }, { "label": "06 Reframe" },
+    { "label": "07 Trim" }, { "label": "08 Audio" }, { "label": "09 Hook" }, { "label": "10 B-Roll" }, { "label": "11 Subs" }, { "label": "12 Grade" },
+    { "label": "13 Mix" }, { "label": "14 Export" }, { "label": "15 Review" }, { "label": "16 Color" }, { "label": "17 Retime" }, { "label": "18 Publish" }
+  ],
+  "camera": true,
+  "brand": { "name": "YouMind", "mark": "assets/brand/youmind-mark.png" },
+  "outro": { "kicker": "MADE WITH", "line": "YOU CAN MAKE THIS TOO.", "duration": 4.2 },
+  "colors": { "accent": "#FF4FA0", "teal": "#7FEEEF", "green": "#8FE3C4", "glow": "#6E1A55" },
+  "music": { "file": "", "volume": 0.8 },
+  "sfx": true
+}

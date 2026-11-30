@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080,initial-scale=1">
+  <title>Edit swarm</title>
+  <script src="assets/vendor/gsap.min.js"></script>
+  <style>
+    @font-face { font-family: 'Desk Display'; src: url('assets/fonts/Anton-Regular.ttf'); }
+    @font-face { font-family: 'Desk Sans'; src: url('assets/fonts/Inter.ttf'); font-weight: 100 900; }
+    @font-face { font-family: 'Desk Mono'; src: url('assets/fonts/JetBrainsMono.ttf'); font-weight: 100 800; }
+    :root { --accent: {{ACCENT}}; --teal: {{TEAL}}; --green: {{GREEN}}; --glow: {{GLOW}};
+      --ink: #EFE4F3; --soft: #CDBFD6; --dim: #A093AC; --faint: #877C93; --line: #2A2135; --panel: #110C19;
+      --display: 'Desk Display', sans-serif; --sans: 'Desk Sans', sans-serif; --mono: 'Desk Mono', monospace; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #0E0915; }
+    #desk { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: var(--sans); color: var(--ink);
+      background: radial-gradient(760px 420px at 0% 0%, color-mix(in srgb, var(--glow) 55%, transparent), transparent 70%), linear-gradient(180deg, #1A0C21 0%, #140A1C 45%, #0E0A16 100%); }
+    #ui, #over { position: absolute; inset: 0; }
+    #ui { z-index: 0; } #over { z-index: 2; }
+    #ui > *, #over > * { position: absolute; }
+    .mono { font-family: var(--mono); }
+
+    /* Header */
+    .pdot { left: 30px; top: 37px; width: 8px; height: 8px; background: var(--accent); transform: rotate(45deg); }
+    .crumb, .mode { top: 32px; font: 500 12px/1 var(--mono); letter-spacing: .1em; color: var(--dim); text-transform: uppercase; white-space: nowrap; }
+    .crumb { left: 50px; } .mode { right: 50px; }
+    .h-title { left: 28px; top: 76px; display: flex; gap: 64px; font: 400 60px/1 var(--display); color: #F6E8F9; white-space: nowrap; }
+    .h-tag { color: var(--accent); }
+    .h-sub { left: 30px; top: 158px; font: 500 14px/1 var(--mono); letter-spacing: .14em; color: var(--soft); text-transform: uppercase; white-space: nowrap; }
+    .h-slogan { right: 34px; top: 82px; font: 400 26px/36px var(--display); color: var(--accent); text-align: right; white-space: nowrap; }
+
+    /* Panels */
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+    .status { left: 30px; top: 199px; width: 1020px; height: 38px; border-radius: 6px; background: #1A1323; }
+    .st-step { left: 46px; top: 213px; font: 600 10px/1 var(--mono); letter-spacing: .1em; color: var(--soft); }
+    .st-msg { left: 244px; top: 211px; width: 560px; height: 16px; font: 500 12px/16px var(--sans); color: #B9ACC3; }
+    .st-time { right: 48px; top: 213px; font: 500 10px/1 var(--mono); color: var(--dim); }
+    .sw { position: absolute; left: 0; top: 0; white-space: nowrap; }
+    .ph-t { font: 500 14px/1 var(--sans); letter-spacing: .02em; color: #D9CDE0; text-transform: uppercase; white-space: nowrap; }
+    .ph-r { font: 500 9px/1 var(--mono); letter-spacing: .1em; color: var(--faint); text-transform: uppercase; white-space: nowrap; }
+    .p-prog { left: 30px; top: 252px; width: 597px; height: 620px; }
+    .src { left: 54px; top: 309px; width: 400px; height: 14px; font: 500 11px/14px var(--mono); letter-spacing: .08em; color: #A8EBDB; }
+    .src .sw { left: 14px; }
+    .src-dot { left: 54px; top: 313px; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); }
+    .monitor { left: 47px; top: 352px; width: 567px; height: 320px; background: #000; }
+    .capwell { left: 47px; top: 682px; width: 567px; height: 86px; background: #0A0710; }
+    .capbox { left: 82px; top: 700px; width: 495px; height: 52px; border: 1.5px solid rgba(236, 226, 240, .7); }
+    .hd { width: 6px; height: 6px; background: #F1E8F5; }
+    .credit { left: 47px; top: 778px; font: 500 12px/1 var(--mono); color: var(--green); white-space: nowrap; }
+    .pause { left: 50px; top: 812px; width: 12px; height: 16px; border-left: 4px solid var(--accent); border-right: 4px solid var(--accent); }
+    .play { left: 76px; top: 812px; width: 0; height: 0; border-left: 13px solid #9C7BC9; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+    .tc { left: 226px; top: 805px; width: 200px; text-align: center; font: 600 19px/1 var(--mono); letter-spacing: .06em; color: #F1E8F5; }
+    .scrub { left: 47px; top: 850px; width: 70px; height: 2px; background: #3A3046; }
+    .p-bin { left: 648px; top: 252px; width: 402px; height: 137px; }
+    .thumb { top: 295px; width: 117px; height: 66px; border-radius: 3px; background: #222 center / cover no-repeat; }
+    .sel { top: 293px; width: 121px; height: 70px; border: 2px solid var(--accent); border-radius: 4px; box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent); }
+    .hover { top: 293px; width: 121px; height: 70px; border: 2px solid #FFFFFF; border-radius: 4px; opacity: 0; }
+    .tlabel { top: 369px; width: 117px; overflow: hidden; text-overflow: ellipsis; font: 500 8px/1 var(--mono); letter-spacing: .06em; color: var(--faint); white-space: nowrap; }
+    .p-insp { left: 648px; top: 399px; width: 402px; height: 290px; }
+    .autosave { right: 48px; top: 415px; font: 600 9px/1 var(--mono); letter-spacing: .1em; color: var(--accent); }
+    .field { left: 667px; top: 451px; width: 364px; height: 41px; border-radius: 3px; background: #0B0813; border: 1px solid #3A3046; }
+    .lbl { font: 500 9px/1 var(--mono); letter-spacing: .1em; color: var(--dim); white-space: nowrap; }
+    .track { left: 818px; top: 508px; width: 118px; height: 2px; background: #5E5368; }
+    .knob { top: 504.5px; width: 9px; height: 9px; border-radius: 50%; background: #F6EEF9; box-shadow: 0 0 0 3px rgba(255, 255, 255, .12); }
+    .val { right: 54px; top: 503px; font: 500 11px/1 var(--mono); color: var(--soft); white-space: nowrap; }
+    .h2 { font: 600 10px/1 var(--mono); letter-spacing: .1em; color: var(--soft); white-space: nowrap; }
+    .readout { left: 667px; top: 560px; font: 500 16px/1 var(--mono); color: #F1E8F5; white-space: nowrap; }
+    .kbtn { left: 667px; top: 606px; width: 146px; height: 20px; border-radius: 2px; background: #163331; border: 1px solid #2B5B55; font: 600 9px/18px var(--mono); letter-spacing: .08em; color: var(--green); padding-left: 8px; white-space: nowrap; }
+    .graph { left: 800px; top: 540px; overflow: visible; }
+    .graph path { fill: none; stroke: #CFC3DA; stroke-width: 1.6; }
+    .graph .hl { stroke: #7E7290; stroke-width: 1; stroke-dasharray: 3 3; }
+    .graph .node { fill: #CFC3DA; }
+    .graph .hnd { fill: #110C19; stroke: #E9DDF2; stroke-width: 1.6; }
+    .p-out { left: 648px; top: 698px; width: 402px; height: 174px; }
+    .phone { left: 667px; top: 738px; width: 68px; height: 119px; border-radius: 9px; border: 2px solid #D9CDE0; background: #000; }
+    .short { left: 750px; top: 741px; font: 400 19px/1 var(--display); color: #F6E8F9; white-space: nowrap; }
+    .exfill { left: 750px; top: 828px; width: 204px; height: 20px; border-radius: 2px; opacity: 0; transform-origin: 0 50%; }
+    .export { left: 750px; top: 828px; width: 204px; height: 20px; border-radius: 2px; background: #2A2234; font: 600 9px/20px var(--mono); letter-spacing: .1em; text-align: center; color: #D9CDE0; }
+    .meters { left: 964px; top: 826px; width: 70px; height: 42px; }
+    .meters i { position: absolute; bottom: 0; width: 5px; height: 42px; transform-origin: 50% 100%; transform: scaleY(.5); background: linear-gradient(0deg, var(--green) 55%, #F2EE8C); }
+    .p-seq { left: 30px; top: 891px; width: 1020px; height: 229px; }
+    .snap { right: 48px; top: 906px; font: 600 9px/1 var(--mono); letter-spacing: .1em; color: var(--accent); white-space: nowrap; }
+    .rl { top: 926px; margin-left: -6px; font: 500 8px/1 var(--mono); color: var(--faint); }
+    .rule { left: 133px; top: 939px; width: 898px; height: 1px; background: #3A3046; }
+    .tl { left: 45px; font: 600 8px/1 var(--mono); letter-spacing: .1em; color: var(--faint); }
+    .vtrack { left: 133px; top: 951px; width: 898px; height: 37px; border-radius: 2px; background: #1A1422; overflow: hidden; }
+    .cell { position: absolute; top: 0; height: 37px; background: #222 center / cover no-repeat; }
+    .ctrack { left: 133px; top: 994px; width: 898px; height: 25px; border-radius: 2px; background: #191320; }
+    .cblock { top: 996px; height: 21px; border-radius: 3px; background: #2A1F31; border: 1px solid #4A3A54; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; font: 600 7.5px/19px var(--mono); letter-spacing: .08em; color: var(--soft); white-space: nowrap; text-transform: uppercase; }
+    .cblock.on { border-color: #FFC6A0; background: #3A2733; }
+    .ktrack { left: 133px; top: 1026px; width: 898px; height: 24px; background: no-repeat center / 100% 100%; }
+    .atrack { left: 133px; top: 1058px; width: 898px; height: 40px; border-radius: 2px; background: #12241E no-repeat center / 100% 100%; }
+    .p-tools { left: 30px; top: 1130px; width: 1020px; height: 188px; }
+    .badge { right: 48px; top: 1145px; font: 600 9px/1 var(--mono); letter-spacing: .1em; color: var(--accent); white-space: nowrap; }
+    .tool { width: 185px; height: 26px; white-space: nowrap; }
+    .tool b { position: absolute; left: 0; top: 3px; font: 600 8px/1 var(--mono); color: var(--faint); }
+    .tool .tn { position: absolute; left: 22px; top: 0; font: 400 14px/1 var(--sans); color: #D9CDE0; }
+    .ul { position: absolute; left: 0; top: 23px; width: 185px; height: 2px; border-radius: 1px; background: var(--accent); opacity: 0; transform-origin: 0 50%; }
+
+    /* Timed media: the monitor and the phone screen */
+    /* The camera scales every layer about the frame centre (540, 675), written in each element's own coordinates. */
+    .mv { position: absolute; left: 47px; top: 352px; width: 567px; height: 320px; object-fit: cover; background: #000; z-index: 1; transform-origin: 493px 323px; }
+    .pv { position: absolute; left: 669px; top: 740px; width: 64px; height: 115px; border-radius: 7px; background: #000 no-repeat; background-size: auto 100%; z-index: 1; transform-origin: -129px -65px; }
+    .card { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .cd-t { display: block; font: 600 26px/1.2 var(--sans); letter-spacing: .32em; margin-right: -.32em; color: #FFFFFF; white-space: nowrap; }
+    .cd-s { display: block; font: 600 15px/1.4 var(--sans); letter-spacing: .3em; margin-right: -.3em; color: #FFFFFF; white-space: nowrap; }
+    .pv .cd-t { font-size: 5px; } .pv .cd-s { font-size: 3.5px; }
+
+    /* Overlays */
+    .crop { left: 0; top: 352px; width: 180px; height: 320px; border: 1.5px solid var(--teal); }
+    .crop .hd { position: absolute; background: var(--teal); }
+    .ctag { position: absolute; padding: 2px 6px; border-radius: 2px; background: var(--teal); font: 600 8px/1.2 var(--mono); letter-spacing: .06em; color: #0B2A2A; white-space: nowrap; }
+    .capwrap { left: 82px; top: 700px; width: 495px; height: 52px; display: flex; align-items: center; justify-content: center; }
+    .capscale { position: relative; width: 470px; height: 52px; }
+    .cap { position: absolute; left: 0; top: 0; width: 100%; white-space: pre; text-align: center; }
+    .cap i { font-style: normal; }
+    .cap.ty i { display: none; }
+    .measure .cap.ty i { display: inline !important; }
+    .capscale .cap { font: 400 40px/52px var(--display); color: var(--accent); text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent); }
+    .capfield { left: 678px; top: 451px; width: 344px; height: 41px; }
+    .capfield .cap { font: 400 22px/41px var(--display); color: #FFFFFF; text-align: left; }
+    .capfield .cap.ph { color: #FFFFFF; }
+    .capphone { left: 671px; top: 822px; width: 60px; height: 26px; }
+    .capphone .cap { font: 400 8px/9px var(--display); color: var(--accent); white-space: pre-wrap; }
+    .flash { left: 47px; top: 352px; width: 567px; height: 320px; background: #FFFFFF; opacity: 0; }
+    .mframe { left: 44px; top: 349px; width: 573px; height: 326px; border: 3px solid var(--accent); box-shadow: 0 0 30px var(--accent); opacity: 0; }
+    .razor { top: 947px; width: 3px; height: 45px; margin-left: -1px; background: var(--accent); box-shadow: 0 0 10px var(--accent); opacity: 0; }
+    .razor.drop { width: 4px; background: var(--c); box-shadow: 0 0 12px var(--c); }
+    .marquee { border: 1.5px dashed var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); transform-origin: 0 0; opacity: 0; }
+    .trim { left: 0; top: 949px; width: 58px; height: 41px; border: 2px solid var(--accent); border-radius: 3px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
+    .playhead { left: 133px; top: 921px; width: 2px; height: 180px; background: #F1E8F5; }
+    .playhead::before { content: ''; position: absolute; left: -4px; top: 0; width: 10px; height: 8px; background: #F1E8F5; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    .ghost { left: 0; top: 0; width: 117px; height: 66px; border: 2px solid var(--accent); border-radius: 3px; background: #222 center / cover no-repeat; opacity: 0; transform-origin: 0 0; box-shadow: 0 10px 30px rgba(0, 0, 0, .6); }
+    #cursors { position: absolute; inset: 0; z-index: 3; }
+    .cur { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+    .cur .arw { position: absolute; left: -2px; top: -2px; width: 20px; height: 20px; background: no-repeat center / contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+    .cur .tag { position: absolute; left: 14px; top: 17px; padding: 2px 5px; border-radius: 3px; background: var(--c); font: 700 9px/1.2 var(--mono); color: #160B1C; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
+    .cur .ring { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--c); opacity: 0; }
+
+    /* Outro: white flash, then the brand card with the cursor crew */
+    .outflash { position: absolute; inset: 0; z-index: 9; background: #FFFFFF; opacity: 0; }
+    .endcard { position: absolute; left: 0; top: 0; width: 1080px; height: 1350px; z-index: 8; overflow: hidden;
+      background: radial-gradient(620px 460px at 50% 47%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 72%), radial-gradient(760px 420px at 0% 0%, color-mix(in srgb, var(--glow) 55%, transparent), transparent 70%), #0E0915; }
+    .endcard > span { position: absolute; display: block; }
+    .ec-glow { left: 0; top: 0; width: 1080px; height: 1350px; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 4px); }
+    .ec-wave { left: 440px; top: 540px; width: 200px; height: 200px; border-radius: 50%; border: 3px solid var(--accent); box-shadow: 0 0 40px var(--accent); opacity: 0; }
+    .ec-kick { left: 0; top: 468px; width: 1080px; padding-left: .42em; text-align: center; font: 600 24px/1 var(--mono); letter-spacing: .42em; color: var(--soft); white-space: nowrap; }
+    .endcard > .ec-logo { left: 0; width: 1080px; display: flex; align-items: center; justify-content: center; gap: .22em; font-family: var(--sans); font-weight: 800; line-height: 1; letter-spacing: -.02em; color: #FFFFFF; white-space: nowrap; }
+    .ec-mark { display: inline-block; flex: none; background: #FFFFFF; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+    .ec-line { left: 0; top: 790px; width: 1080px; text-align: center; white-space: pre; font-family: var(--display); line-height: 1.1; color: var(--accent); text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 50%, transparent); }
+    .ec-line i { display: none; font-style: normal; }
+    .ec-cur .arw { left: -3px; top: -3px; width: 34px; height: 34px; }
+    .ec-cur .tag { left: 24px; top: 29px; padding: 4px 9px; border-radius: 5px; font-size: 16px; }
+    .ec-cur .ring { left: -20px; top: -20px; width: 40px; height: 40px; border-width: 3px; }
+  </style>
+</head>
+<body>
+  <div id="desk" data-composition-id="edit-swarm" data-start="0" data-duration="{{DURATION}}" data-width="1080" data-height="1350" data-fps="60">
+    <div id="ui" class="cam">
+      <i class="pdot"></i><span class="crumb">{{PROJECT}}</span><span class="mode">{{MODE}}</span>
+      <div class="h-title"><span class="h-main">{{TITLE}}</span><span class="h-tag">{{TAG}}</span></div>
+      <span class="h-sub">{{SUB}}</span>
+      <span class="h-slogan">{{SLOGAN}}</span>
+
+      <div class="panel status"></div>
+      <span class="st-step">{{STEP}}</span><span class="st-msg">{{STATUSES}}</span><span class="st-time" id="sttime">00:00 / 00:00</span>
+
+      <div class="panel p-prog"></div>
+      <span class="ph-t" style="left:47px;top:266px">{{MONITOR_TITLE}}</span><span class="ph-r" style="right:468px;top:269px">Original speed</span>
+      <i class="src-dot"></i><span class="src">{{LABELS}}</span>
+      <div class="monitor"></div><div class="capwell"></div><div class="capbox" id="capbox"></div>
+      <i class="hd" style="left:79px;top:697px"></i><i class="hd" style="left:574px;top:697px"></i><i class="hd" style="left:79px;top:749px"></i><i class="hd" style="left:574px;top:749px"></i>
+      <span class="credit">{{CREDIT}}</span>
+      <i class="pause"></i><i class="play"></i>
+      <span class="tc" id="tc">00:00:00</span><span class="ph-r" style="right:468px;top:811px">Source 16:9 rec</span>
+      <i class="scrub"></i>
+
+      <div class="panel p-bin"></div>
+      <span class="ph-t" style="left:667px;top:266px">Media bin / source moments</span>
+      {{THUMBS}}
+
+      <div class="panel p-insp"></div>
+      <span class="ph-t" style="left:667px;top:413px">Inspector / live edit</span><span class="autosave">AUTOSAVED</span>
+      <div class="field"></div>
+      <span class="lbl" style="left:675px;top:505px">SIZE</span><i class="track"></i>
+      <span class="val"><b id="szv" style="font-weight:500">{{SIZE_V}}</b> PX</span>
+      <span class="h2" style="left:667px;top:537px">MOTION CROP</span><span class="h2" style="left:853px;top:537px">EASING | POSITION</span>
+      <span class="readout">X&nbsp;&nbsp;<b id="cropv" style="font-weight:500">{{CROP_V}}</b>%</span>
+      <span class="lbl" style="left:667px;top:589px;font-size:8px;color:var(--faint)">9:16 | SAFE AREA</span>
+      <span class="kbtn" id="kbtn">&#9670; KEYFRAME 03</span>
+      <span class="lbl" style="left:667px;top:645px;color:var(--soft);font-size:10px">RMS&nbsp;&nbsp;&nbsp;<b id="rmsv" style="font-weight:500">-1.0</b></span>
+      {{GRAPH}}
+
+      <div class="panel p-out"></div>
+      <span class="ph-t" style="left:667px;top:711px">9:16 / Output preview</span>
+      <div class="phone"></div>
+      <span class="short">{{SHORT}}</span>
+      <span class="lbl" style="left:750px;top:773px">9:16&nbsp;&nbsp;|&nbsp;&nbsp;H.264</span>
+      <span class="lbl" style="left:750px;top:796px;color:var(--green)">VIDEO + CAPTIONS</span>
+      <span class="export">EXPORT / H.264</span><i class="exfill" id="exfill"></i>
+      <div class="meters">{{METERS}}</div>
+
+      <div class="panel p-seq"></div>
+      <span class="ph-t" style="left:45px;top:905px">Sequence / {{SHORT}}</span><span class="snap">SNAP &bull; {{SEQ_LEN}} SEC</span>
+      {{RULER}}<i class="rule"></i>
+      <span class="tl" style="top:966px">VIDEO</span><span class="tl" style="top:1003px">CAPTIONS</span><span class="tl" style="top:1035px">KEYFRAME</span><span class="tl" style="top:1074px">AUDIO</span>
+      <div class="vtrack">{{STRIP}}</div>
+      <div class="ctrack"></div>{{CAPBLOCKS}}
+      <div class="ktrack" style="background-image:{{KEYLINE}}"></div>
+      <div class="atrack" style="background-image:{{WAVE}}"></div>
+
+      <div class="panel p-tools"></div>
+      <span class="ph-t" style="left:45px;top:1144px">{{TOOLKIT_TITLE}}</span><span class="badge">{{BADGE}}</span>
+      {{TOOLS}}
+    </div>
+{{TIMED}}
+    <div id="over" class="cam">
+      <div class="crop" id="crop" style="left:{{CROP_X}}px">
+        <i class="hd" style="left:-4px;top:-4px"></i><i class="hd" style="right:-4px;top:-4px"></i><i class="hd" style="left:-4px;bottom:-4px"></i><i class="hd" style="right:-4px;bottom:-4px"></i>
+        <span class="ctag" style="left:50%;top:-16px;transform:translateX(-50%)">9:16 / CROP 01</span>
+        <span class="ctag" style="left:8px;bottom:8px">AUTO TRACK</span>
+      </div>
+      <div class="capwrap"><div class="capscale" id="capscale" style="transform:scale({{CAP_SCALE}})">{{CAP_PROGRAM}}</div></div>
+      <div class="capfield">{{CAP_FIELD}}</div>
+      <div class="capphone">{{CAP_PHONE}}</div>
+      <i class="knob" id="knob" style="left:{{KNOB_X}}px"></i>
+      <span class="trim" id="trim" style="left:{{TRIM_X}}px"></span>
+      <i class="flash" id="flash"></i><i class="mframe" id="mframe"></i>
+      {{MARKS}}{{MARQUEES}}
+      <i class="playhead" id="playhead"></i>
+      {{GHOSTS}}
+    </div>
+    <div id="cursors" class="cam">{{CURSORS}}</div>
+    <i class="outflash" id="outflash"></i>
+    {{AUDIO}}
+  </div>
+  <script>
+    var plan = {{PLAN}};
+    // Fit user-supplied text before constructing the synchronous GSAP timeline (typed captions measured fully shown).
+    function fitWidth(element, maxWidth, min) {
+      var size = parseFloat(getComputedStyle(element).fontSize);
+      while (size > (min || 6) && element.scrollWidth > maxWidth) { size -= 1; element.style.fontSize = size + 'px'; }
+    }
+    document.body.classList.add('measure');
+    document.querySelectorAll('.capscale .cap').forEach(function(el) { el.style.width = 'auto'; fitWidth(el, 470, 16); el.style.width = ''; });
+    document.querySelectorAll('.capfield .cap').forEach(function(el) { el.style.width = 'auto'; fitWidth(el, 340, 10); el.style.width = ''; });
+    document.querySelectorAll('.mv .cd-t, .mv .cd-s').forEach(function(el) { fitWidth(el, 520, 10); });
+    document.querySelectorAll('.tool .tn').forEach(function(el) { fitWidth(el, 160, 9); });
+    document.querySelectorAll('.h-title').forEach(function(el) { fitWidth(el, 760, 30); });
+    document.querySelectorAll('.src .sw, .st-msg .sw, .tlabel').forEach(function(el) { fitWidth(el, el.parentElement.clientWidth || 400, 7); });
+    document.body.classList.remove('measure');
+
+    window.__timelines = window.__timelines || {};
+    var tl = gsap.timeline({ paused: true });
+    plan.initial.forEach(function(c) { gsap.set(c.s, { x: c.x, y: c.y }); });
+    var kinds = {
+      set: function(a) { tl.set(a.s, a.v, a.t); },
+      to: function(a) { tl.to(a.s, Object.assign({ duration: a.d, ease: a.e || 'power2.inOut' }, a.v), a.t); },
+      from: function(a) { tl.fromTo(a.s, a.f, Object.assign({ duration: a.d, ease: a.e || 'power2.out', immediateRender: false }, a.v), a.t); },
+      ring: function(a) { tl.fromTo(a.s, { scale: 0.3, opacity: 1 }, { scale: 1.8, opacity: 0, duration: 0.45, ease: 'power2.out', immediateRender: false }, a.t); },
+      count: function(a) {
+        var el = document.querySelector(a.s), o = { v: a.from }, digits = a.digits || 0;
+        tl.to(o, { v: a.to, duration: a.d, ease: a.ease || 'power2.inOut', onUpdate: function() { el.textContent = o.v.toFixed(digits); } }, a.t);
+      }
+    };
+    plan.anims.forEach(function(a) { kinds[a.k](a); });
+    // Program timecode (MM:SS:FF at 60 fps), sequence clock and playhead all run on composition time.
+    var tc = document.getElementById('tc'), st = document.getElementById('sttime');
+    var pad = function(n) { return (n < 10 ? '0' : '') + n; };
+    var mmss = function(s) { s = Math.floor(s); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
+    var clock = { t: 0 };
+    tl.to(clock, { t: plan.duration, duration: plan.duration, ease: 'none', onUpdate: function() {
+      var s = clock.t, f = Math.floor((s % 1) * 60 + 1e-6);
+      tc.textContent = pad(Math.floor(s / 60)) + ':' + pad(Math.floor(s) % 60) + ':' + pad(f);
+      st.textContent = mmss(s) + ' / ' + mmss(plan.seqLength);
+    } }, 0);
+    tl.fromTo('#playhead', { x: 0 }, { x: plan.duration / plan.seqLength * plan.seqW, duration: plan.duration, ease: 'none' }, 0);
+    tl.set('#desk', { opacity: 1 }, plan.duration);
+    window.__timelines['edit-swarm'] = tl;
+  </script>
+</body>
+</html>

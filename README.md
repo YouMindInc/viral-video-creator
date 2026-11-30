@@ -16,6 +16,7 @@
 | [launch-teaser](templates/launch-teaser/README.md) | 無聲 App 預告片：Introducing 開場、深紅聚光燈、手機動態島與小工具動畫，只要文字 |
 | [prompt-anthem](templates/prompt-anthem/README.md) | 橫式品牌形象片：「You. Just you.」、自動打字的 prompt、點陣中長出成果、螢幕錄影浮動視窗 |
 | [feature-launch](templates/feature-launch/README.md) | 橫式功能發佈片：散落各平台的問題 → 開啟連接器 → 五段「一句話提問 → 結果頁」示範 → 九宮格 → 開關結尾，只有音樂 |
+| [edit-swarm](templates/edit-swarm/README.md) | 4:5 剪輯工作台：十八個游標同時拖素材、打字幕、抓 9:16 裁切框、點遍整個介面，片段硬切加鏡頭推拉，最後衝進輸出畫面轉到 YouMind 結尾卡 |
 
 ```text
 viral-video-creator/

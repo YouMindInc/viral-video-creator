@@ -8,6 +8,15 @@ importers:
 
   .: {}
 
+  templates/edit-swarm:
+    dependencies:
+      gsap:
+        specifier: 3.14.2
+        version: 3.14.2
+      hyperframes:
+        specifier: 0.9.98
+        version: 0.9.98
+
   templates/editorial-explainer:
     dependencies:
       gsap:
