@@ -7,7 +7,7 @@
     "build": "node scripts/build.mjs",
     "verify": "node --test scripts/build.test.mjs",
     "check": "node scripts/build.mjs && hyperframes lint . && hyperframes check .",
-    "preview": "node scripts/build.mjs && hyperframes preview . --port 3019",
+    "preview": "node scripts/build.mjs && hyperframes preview . --port 3021",
     "render": "node scripts/build.mjs && hyperframes render . --output renders/prompt-recipe.mp4"
   },
   "engines": {

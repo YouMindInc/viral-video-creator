@@ -9,3 +9,5 @@ assets/vendor/
 assets/inputs/
 renders/
 *.tmp
+assets/voice/
+assets/stills/

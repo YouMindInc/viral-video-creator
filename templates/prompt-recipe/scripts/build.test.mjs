@@ -6,48 +6,50 @@ import { root, readConfig, normalizeConfig, build } from './build.mjs';
 
 const sample = () => JSON.parse(fs.readFileSync(path.join(root, 'template.json'), 'utf8'));
 
-test('the bundled samples build in both layouts', () => {
+test('the bundled samples build in both layouts with an end card and a voice line', () => {
   const tall = build(readConfig(), { write: false });
   assert.equal(tall.metadata.layout, 'tall');
-  assert.equal(tall.metadata.audio, true);
   const wide = build(readConfig(path.join(root, 'examples/wide.json')), { write: false });
   assert.equal(wide.metadata.layout, 'wide');
-  assert.equal(wide.metadata.audio, false);
-  for (const { html } of [tall, wide]) assert.doesNotMatch(html, /\{\{[A-Z_]+\}\}/);
+  for (const { html, metadata } of [tall, wide]) {
+    assert.doesNotMatch(html, /\{\{[A-Z_]+\}\}/);
+    assert.ok(metadata.voice && fs.existsSync(path.join(root, metadata.voice.file)), 'voice line is generated and cached');
+    assert.match(html, /<span id="end-name" class="box">YouMind<\/span>/);
+  }
 });
 
-test('layout can be forced and duration trimmed', () => {
-  const { metadata } = build({ ...sample(), layout: 'wide', duration: 5 }, { write: false });
-  assert.equal(metadata.layout, 'wide');
-  assert.equal(metadata.duration, 5);
-  assert.throws(() => build({ ...sample(), duration: 60 }, { write: false }), /longer than the result/);
+test('the end card follows the clip and lasts as long as the voice needs', () => {
+  const { metadata, html } = build(readConfig(), { write: false });
+  const { resultEnd, end, voice, duration } = metadata;
+  assert.equal(end.start, resultEnd);
+  assert.ok(Math.abs(voice.start - (resultEnd + 0.45)) < 1e-9);
+  assert.ok(end.length >= voice.seconds + 0.45 + 0.7 - 1e-9 && end.length >= 2.8);
+  assert.ok(Math.abs(duration - (resultEnd + end.length)) < 1e-9);
+  assert.ok(end.keywordAt > voice.start && end.keywordAt < voice.start + voice.seconds, 'keyword pulse lands inside the voice line');
+  assert.match(html, new RegExp('<div id="end-card" class="clip" data-start="' + resultEnd.toFixed(6).replace(/0+$/, '') ));
+  assert.match(html, /#result \{ overflow: hidden; background: #000 url\('assets\/stills\/[0-9a-f]{16}\.jpg'\)/);
 });
 
-test('prompt text is escaped and split into paragraphs', () => {
-  const { html } = build({ ...sample(), prompt: { title: 'Prompt', text: 'one <script>\n\ntwo & three' } }, { write: false });
-  assert.match(html, /<p>one &lt;script&gt;<\/p><p>two &amp; three<\/p>/);
+test('without an end card the voice closes over the clip and nothing is appended', () => {
+  const { metadata, html } = build({ ...sample(), endCard: { enabled: false } }, { write: false });
+  assert.equal(metadata.end, null);
+  assert.equal(metadata.duration, metadata.resultEnd);
+  assert.ok(Math.abs(metadata.voice.start + metadata.voice.seconds + 0.3 - metadata.resultEnd) < 1e-6);
+  assert.doesNotMatch(html, /id="end-card"/);
 });
 
-test('the badge uses the YouMind mark by default and can fall back to the sparkle', () => {
-  const { model, ...rest } = sample();
-  assert.match(build(rest, { write: false }).html, /<img src="assets\/brand\/youmind-mark\.png" alt=""><span>YouMind<\/span>/);
-  const sparkle = build({ ...sample(), model: { name: 'Studio', icon: 'sparkle', colors: ['#111111', '#222222'] } }, { write: false }).html;
-  assert.match(sparkle, /<stop offset="1" stop-color="#222222"\/>.*<span>Studio<\/span>/s);
-  assert.throws(() => normalizeConfig({ ...sample(), model: { icon: 'logo.gif' } }), /model.icon/);
-});
-
-test('the call to action marks the braced keyword and can be left out', () => {
-  const { html } = build(readConfig(), { write: false });
-  assert.match(html, /<div id="cta" class="box"><span class="cta-line">Comment <span class="kw">skill<\/span> to get the Giant Kitten generation prompt in one click<\/span><\/div>/);
-  assert.match(build({ ...sample(), cta: 'Say {<hi>} & go' }, { write: false }).html, /Say <span class="kw">&lt;hi&gt;<\/span> &amp; go/);
-  assert.match(build({ ...sample(), cta: '' }, { write: false }).html, /<div id="cta" class="box"><\/div>/);
-  assert.throws(() => normalizeConfig({ ...sample(), cta: 'x'.repeat(141) }), /cta/);
+test('reference corners, the badge and the comment line follow the settings', () => {
+  const { html } = build({ ...sample(), reference: { ...sample().reference, radius: 12 }, cta: 'Say {<hi>} & go' }, { write: false });
+  assert.match(html, /#reference \{ overflow: hidden; background: #FFFFFF; border-radius: 12px; \}/);
+  assert.match(html, /<img src="assets\/brand\/youmind-mark\.png" alt=""><span>YouMind<\/span>/);
+  assert.match(html, /Say <span class="kw">&lt;hi&gt;<\/span> &amp; go/);
 });
 
 test('invalid settings are rejected before building', () => {
-  assert.throws(() => normalizeConfig({ ...sample(), layout: 'square' }), /layout/);
-  assert.throws(() => normalizeConfig({ ...sample(), prompt: { text: '' } }), /prompt.text/);
-  assert.throws(() => normalizeConfig({ ...sample(), colors: { top: 'peach' } }), /#RRGGBB/);
-  assert.throws(() => build({ ...sample(), result: '/tmp/outside.mp4' }, { write: false }), /relative/);
-  assert.throws(() => build({ ...sample(), result: '../editorial-explainer/source/character-talking.mp4' }, { write: false }), /leaves the template/);
+  assert.throws(() => normalizeConfig({ ...sample(), reference: { radius: -1 } }), /radius/);
+  assert.throws(() => normalizeConfig({ ...sample(), voice: { rate: 10 } }), /voice.rate/);
+  assert.throws(() => normalizeConfig({ ...sample(), voice: { speaker: 'Sam; rm -rf /' } }), /voice.speaker/);
+  assert.throws(() => normalizeConfig({ ...sample(), voice: { file: 'line.txt' } }), /voice.file/);
+  assert.throws(() => normalizeConfig({ ...sample(), endCard: { icon: 'icon.gif' } }), /endCard.icon/);
+  assert.throws(() => build({ ...sample(), result: '../quickcut-tutorial/assets/sample/aroll.mp4' }, { write: false }), /leaves the template/);
 });

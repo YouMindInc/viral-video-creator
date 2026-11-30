@@ -1,9 +1,8 @@
 # AGENT.md — operating guide for `viral-video-creator`
 
-The repo has nine templates. Pick one from the user's material, or ask once if it's unclear.
+The repo has eight templates. Pick one from the user's material, or ask once if it's unclear.
 - **editorial-explainer:** sections 1–4 below.
-- **prompt-recipe:** an AI result shown as a recipe card. See "Prompt Recipe" near the end.
-- **prompt-recipe-advanced:** the same poster, then a YouMind end card with a spoken comment line. See "Prompt Recipe Advanced" near the end.
+- **prompt-recipe:** an AI result shown as a recipe card, then a YouMind end card with a spoken comment line. See "Prompt Recipe" near the end.
 - **quickcut-tutorial:** a talking-head tutorial with fast cutaways. See "Quick-Cut Tutorial" near the end.
 - **swap-list:** a faceless countdown of paid apps and their free swaps, made from text only. See "Swap List" near the end.
 - **feature-drop:** a faceless "BREAKING: X just killed Y" product tour with numbered feature panels, made from a script and screenshots. See "Feature Drop" near the end.
@@ -58,8 +57,8 @@ into a terminal, or edits a file.
       `voice.refText`.
   - **The build** generates every uncached line in one batch: about 2 minutes for 24 lines, mostly loading the
     model. Later builds reuse `assets/voice/`.
-  - **Prompt Recipe Advanced:** generate the line with `pnpm tts --text "<voice.text>" --instruct "<voice>"
-    --language english --output templates/prompt-recipe-advanced/assets/inputs/voice.wav`, then set
+  - **Prompt Recipe:** generate the line with `pnpm tts --text "<voice.text>" --instruct "<voice>"
+    --language english --output templates/prompt-recipe/assets/inputs/voice.wav`, then set
     `voice.file` to `assets/inputs/voice.wav`.
 - **Only one generator at a time** (lock file: `templates/editorial-explainer/.cache/generate.lock`).
 - **Production content never goes into git.** See "Git hygiene".
@@ -267,54 +266,41 @@ Read the contact sheet, then:
 
 ## Prompt Recipe (`templates/prompt-recipe`)
 
-A static poster: prompt card + reference image → model name → the AI result video playing. The style and
-geometry are in `templates/prompt-recipe/BREAKDOWN.md`.
+A poster: prompt card + reference image → model name → the AI result video playing, then an end card with a
+spoken call to action. The style and geometry are in `templates/prompt-recipe/BREAKDOWN.md`.
+- **End card:** after the result clip, a big YouMind app icon, the name and the comment line, with the keyword chip pulsing as it's spoken.
+- **Voice line:** spoken over the end card.
+- **Reference corners:** rounded to 5 px.
 
 **Ask for:**
 1. the AI-generated video;
 2. the prompt text;
 3. one reference image (product or person);
 4. the model or tool name;
-5. optionally, a comment keyword for the call-to-action line (`cta`, e.g. `Comment {skill} to get the … prompt in one click`).
+5. the comment keyword for the call-to-action line (`cta`, e.g. `Comment {skill} to get the … prompt in one click`);
+6. the sentence to speak over the end card.
 
-Nothing else is needed. The video's shape picks the layout: portrait → tall, landscape → wide. The length and
-sound come from the video.
+The video's shape picks the layout: portrait → tall, landscape → wide. The clip length and sound come from the
+video. Use the user's own recording if they have one (`voice.file`). Otherwise generate `voice.text` with TTS
+into `voice.file` (see "Voice lines use TTS by default" in Ground rules). macOS `say` (`voice.speaker`:
+`Samantha`, `Daniel`, …) speaks `voice.text` only when `voice.file` is empty.
 
 **Build it:**
 1. Copy the files into `templates/prompt-recipe/assets/inputs/`.
 2. Edit `templates/prompt-recipe/template.json`: `result`, `prompt.text`, `reference.media` (and
-   `reference.title` for wide, e.g. "Product"), and `cta`. The badge defaults to YouMind; change `model.name`
-   and `model.icon` only for another tool.
-3. Run `pnpm build:prompt-recipe`.
-
-**Preview:** run `node_modules/.bin/hyperframes snapshot templates/prompt-recipe --at 2 --no-end -o "$RUN"`.
-For the live player, run `node_modules/.bin/hyperframes preview templates/prompt-recipe --port 3019 --background --no-open`.
-
-**Final:** `pnpm render:prompt-recipe` writes `templates/prompt-recipe/renders/prompt-recipe.mp4`.
-
-## Prompt Recipe Advanced (`templates/prompt-recipe-advanced`)
-
-Use it when the user wants the video to end with a spoken call to action. It is Prompt Recipe plus three things:
-- **End card:** after the result clip, a big YouMind app icon, the name and the comment line, with the keyword chip pulsing as it's spoken.
-- **Voice line:** spoken over the end card.
-- **Reference corners:** rounded to 5 px.
-
-**Ask for:** the same material as Prompt Recipe, plus the comment keyword and the sentence to speak. Use the
-user's own recording if they have one (`voice.file`). Otherwise generate `voice.text` with TTS into `voice.file`
-(see "Voice lines use TTS by default" in Ground rules). macOS `say` (`voice.speaker`: `Samantha`, `Daniel`, …) speaks
-`voice.text` only when `voice.file` is empty.
-
-**Build it:**
-1. Set the same fields as Prompt Recipe in `templates/prompt-recipe-advanced/template.json`, plus `cta`,
-   `voice.text` and (optionally) `endCard.text`.
-2. Run `pnpm build:prompt-recipe-advanced`. It prints the clip length, the end-card length and when the voice starts.
+   `reference.title` for wide, e.g. "Product"), `cta`, `voice.text` and (optionally) `endCard.text`. The badge
+   defaults to YouMind; change `model.name` and `model.icon` only for another tool.
+3. Run `pnpm build:prompt-recipe`. It prints the clip length, the end-card length and when the voice starts.
 
 The end card lasts at least 2.8 s and stretches to fit the voice.
 
-**Preview:** take stills mid-clip and about 1.5 s after the clip ends, and use the live player on `--port 3021`. Check that the
+**Preview:** take stills mid-clip and about 1.5 s after the clip ends with `node_modules/.bin/hyperframes snapshot
+templates/prompt-recipe --at <t> --no-end -o "$RUN"`. For the live player, run
+`node_modules/.bin/hyperframes preview templates/prompt-recipe --port 3021 --background --no-open`. Check that the
 end card fades in from the clip's last frame and the comment line fits.
 
-**Final:** `pnpm render:prompt-recipe-advanced`. Check the audio: the voice should be the loudest part of the last few seconds.
+**Final:** `pnpm render:prompt-recipe` writes `templates/prompt-recipe/renders/prompt-recipe.mp4`. Check the
+audio: the voice should be the loudest part of the last few seconds.
 
 ## Quick-Cut Tutorial (`templates/quickcut-tutorial`)
 
