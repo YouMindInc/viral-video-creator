@@ -1,0 +1,74 @@
+{
+  "voice": {
+    "engine": "tts",
+    "refAudio": "assets/inputs/voice/narrator-en.wav",
+    "refText": "Here's a quick one for you. Save this, because you'll want it the next time your AI credits run out.",
+    "language": "english",
+    "seed": 1,
+    "gap": 0.12,
+    "volume": 1
+  },
+  "music": { "file": "assets/inputs/music/idea-03.m4a", "volume": 0.2 },
+  "sfx": true,
+  "scenes": [
+    {
+      "type": "hook", "tag": "3-STEP TUTORIAL", "subject": "One video", "kicker": "into a", "verb": "10-slide deck", "target": "an afternoon of slides",
+      "say": "Turn one video into a {ten-slide deck}. Three steps."
+    },
+    {
+      "type": "steps", "title": "Just {3} steps", "steps": ["Send the link", "Ask about it", "Ask for a deck"],
+      "terminal": {
+        "title": "Chat with Sprite",
+        "lines": [
+          { "text": "youtube.com/watch?v=…", "kind": "cmd" },
+          { "text": "notes saved to your Board", "kind": "ok" },
+          { "text": "explain the technique in plain English", "kind": "cmd" },
+          { "text": "make a 10-slide deck from this video", "kind": "cmd" }
+        ],
+        "cards": [{ "label": "DECK", "score": "10 slides", "text": "handed to a Task · reports back when done", "best": true }]
+      },
+      "done": "Done",
+      "say": ["It takes {three steps}.", "Send {Sprite} the video link,", "ask it anything about the video,", "then ask for a {deck} in one line."]
+    },
+    {
+      "type": "feature", "title": "It keeps notes", "tag": "Board",
+      "panel": {
+        "kind": "list", "title": "Step 1 · collect", "highlight": 1,
+        "rows": ["Video link in", "Notes on your Board", "Answers from your material"]
+      },
+      "say": ["Sprite saves notes to {your Board},", "and searches your Boards {before it answers}."]
+    },
+    {
+      "type": "feature", "title": "It reports back", "tag": "Sprite",
+      "panel": {
+        "kind": "board",
+        "columns": [
+          { "title": "You", "cards": ["Make a deck"] },
+          { "title": "Task", "cards": ["Builds slides"] },
+          { "title": "Sprite", "cards": ["Reports back"] }
+        ]
+      },
+      "say": ["It hands the deck to a {Task},", "and {comes back} with the slides when it's done."]
+    },
+    {
+      "type": "feature", "title": "Take it with you", "tag": "Export",
+      "panel": {
+        "kind": "list", "title": "Download as", "highlight": 0,
+        "rows": [
+          { "text": "Slides", "value": ".pptx" },
+          { "text": "Document", "value": ".md" },
+          { "text": "Webpage", "value": ".html" }
+        ]
+      },
+      "say": "Then download it as {PowerPoint}."
+    },
+    {
+      "type": "teaser", "kicker": "Best part?", "lines": ["Send it from", "{Telegram}"], "tag": "or Slack",
+      "say": "Best part? Send it from {Telegram} or Slack, and the deck comes back right there."
+    },
+    {
+      "type": "cta", "comment": "Comment", "keyword": "DECK", "line": "and I'll send you all three prompts", "note": "copy, paste, done", "placeholder": "Add a comment…",
+      "say": ["Comment {DECK} and I'll send you all three prompts.", "And {save this} for later."]
+    }
+  ]
+}

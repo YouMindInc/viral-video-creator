@@ -1,0 +1,72 @@
+{
+  "voice": {
+    "engine": "tts",
+    "refAudio": "assets/inputs/voice/narrator-en.wav",
+    "refText": "Here's a quick one for you. Save this, because you'll want it the next time your AI credits run out.",
+    "language": "english",
+    "seed": 1,
+    "gap": 0.12,
+    "volume": 1
+  },
+  "music": { "file": "assets/inputs/music/idea-01.m4a", "volume": 0.2 },
+  "sfx": true,
+  "scenes": [
+    {
+      "type": "hook", "tag": "QUIZ · 3 SECONDS", "subject": "You watched it.", "kicker": "but can you", "verb": "explain it?", "target": "“Yeah, I get it”",
+      "say": "You watched the video. But can you {explain it}?"
+    },
+    {
+      "type": "feature", "title": "The question", "tag": "from my Board",
+      "panel": {
+        "kind": "list", "title": "A curious kid asks", "meta": "one open question", "highlight": 2,
+        "rows": ["“Why does explaining something", "to someone else help you check", "whether you really understand it?”"]
+      },
+      "say": ["Here's the question.", "A curious kid asks: why does explaining something to someone else", "help you check whether you {really understand it}?"]
+    },
+    {
+      "type": "count", "stamp": "THINK", "number": 3, "label": "seconds",
+      "say": "Take {three seconds}."
+    },
+    {
+      "type": "feature", "title": "The answer", "tag": "Feynman Technique",
+      "panel": {
+        "kind": "list", "title": "What the video teaches", "highlight": 1,
+        "rows": ["Explain it in plain words", "Notice where you get stuck", "Go back to exactly that part"]
+      },
+      "say": ["If you can't say it simply, {you hit a gap}.", "That gap is exactly what to {go back and relearn}.", "That's the {Feynman Technique}."]
+    },
+    {
+      "type": "teaser", "kicker": "Here’s the twist", "lines": ["I didn’t", "{write it}"], "tag": "YouMind did",
+      "say": "Here's the twist. {I didn't write that question.}"
+    },
+    {
+      "type": "feature", "title": "From my Board", "tag": "YouMind",
+      "panel": {
+        "kind": "board",
+        "columns": [
+          { "title": "Saved", "cards": ["Feynman video"] },
+          { "title": "Asked", "cards": ["Quiz me"] },
+          { "title": "Got", "cards": ["1 open question", "No answer key"] }
+        ]
+      },
+      "say": ["{YouMind} wrote it from a video I saved on my Board.", "No answer key. {You} do the thinking."]
+    },
+    {
+      "type": "feature", "title": "One a day", "tag": "Scheduled task",
+      "panel": {
+        "kind": "list", "title": "Test run · Nov 24", "meta": "Board-based question", "highlight": 1,
+        "rows": [
+          { "text": "Scheduled for", "value": "21:05" },
+          { "text": "Fired at", "value": "21:05:00" },
+          { "text": "Finished in", "value": "9 s" },
+          { "text": "Read the saved video", "value": "yes" }
+        ]
+      },
+      "say": ["Want one every day? Make it a {scheduled task}.", "In our test it fired {right on time}, and finished in {nine seconds}."]
+    },
+    {
+      "type": "cta", "comment": "Comment", "keyword": "QUIZ", "line": "and I'll send you the exact prompt", "note": "Board + scheduled task", "placeholder": "Add a comment…",
+      "say": ["Comment {QUIZ} and I'll send you the exact prompt.", "And {save this} for later."]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "voice": {
+    "engine": "tts",
+    "refAudio": "assets/inputs/voice/narrator-en.wav",
+    "refText": "Here's a quick one for you. Save this, because you'll want it the next time your AI credits run out.",
+    "language": "english",
+    "seed": 1,
+    "gap": 0.12,
+    "volume": 1
+  },
+  "music": { "file": "assets/inputs/music/idea-02.m4a", "volume": 0.2 },
+  "sfx": true,
+  "avatar": "mascot",
+  "labels": {
+    "paid": "HABIT", "free": "FIXED", "openSource": "YOUMIND", "freeOn": "Do this instead",
+    "paidPrice": "manual", "swapPrice": "→ done", "freePrice": "one place", "chapter": "PART", "apps": "habits"
+  },
+  "hook": {
+    "title": ["Quit these", "{%n AI habits}", "right now"],
+    "say": { "text": "Quit these {five AI habits} right now.", "mood": "wow" }
+  },
+  "grid": {
+    "title": "Every one has a {fix}",
+    "sticker": "",
+    "say": ["Every single one has a fix,", "and they all live {in one place}."]
+  },
+  "chapters": [
+    {
+      "name": "Your files",
+      "say": "Two are about {your files}.",
+      "apps": [
+        {
+          "paid": "Re-uploading files",
+          "free": { "name": "One Board", "url": "youmind.com · Boards", "glyph": "doc" },
+          "chips": ["PDFs", "Videos", "Web pages", "Notion"],
+          "say": ["{Re-uploading the same files} to every chat.", "Put them on {one Board}, once.", "PDFs, videos, web pages, even {Notion}."]
+        },
+        {
+          "paid": "Copy-paste research",
+          "free": { "name": "Docs · Slides · Pages", "url": "youmind.com · New Task", "glyph": "pen" },
+          "chips": ["Document", "Slides → .pptx", "Webpage → .html"],
+          "say": ["{Copy-pasting research} into another app.", "Make the doc, deck or page {right where you researched}.", "Then {export} it."]
+        }
+      ]
+    },
+    {
+      "name": "Your time",
+      "say": "Three are about {your time}.",
+      "apps": [
+        {
+          "paid": "Babysitting tasks",
+          "free": { "name": "Sprite", "url": "youmind.com · Sprite", "glyph": "chat" },
+          "chips": ["One-line handoff", "Reports back", "Telegram · Slack"],
+          "say": ["{Watching a long task} until it finishes.", "Hand it to {Sprite} in one line.", "It {reports back} when it's done."]
+        },
+        {
+          "paid": "Monday reports",
+          "free": { "name": "Scheduled tasks", "url": "youmind.com · Scheduled", "glyph": "calendar" },
+          "chips": ["Once", "Daily", "Weekly", "Monthly"],
+          "say": ["{Redoing the same report} every Monday.", "Make it a {scheduled task}.", "Once, daily, weekly or monthly."]
+        },
+        {
+          "paid": "Starting over",
+          "free": { "name": "Version history", "url": "youmind.com · Webpages", "glyph": "globe" },
+          "chips": ["Every edit kept", "Roll back"],
+          "say": ["{Starting over} when an edit breaks the page.", "Web pages keep a {version history}.", "Just {roll back}."]
+        }
+      ]
+    }
+  ],
+  "outro": {
+    "title": ["Which habit", "do you {quit first}?"],
+    "pick": 0,
+    "save": "Save",
+    "comment": "re-uploading, every single day",
+    "say": ["Which one are you quitting first? {Comment} below.", "And {save this}, so it's here the next time you need it."]
+  }
+}

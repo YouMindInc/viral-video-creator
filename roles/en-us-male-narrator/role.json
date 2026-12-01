@@ -1,0 +1,22 @@
+{
+  "name": "en-us-male-narrator",
+  "description": "Clear, friendly young American male narrator for short educational tech videos.",
+  "language": "english",
+  "instruct": "A clear, friendly young American male narrator for short educational tech videos. Confident and upbeat, medium-fast pace, natural, not over-hyped.",
+  "seed": 22,
+  "reference": {
+    "file": "reference.wav",
+    "text": "Here's a quick one for you. Save this, because you'll want it the next time your AI credits run out.",
+    "seconds": 5.76,
+    "wordsPerMinute": 207
+  },
+  "voice": {
+    "engine": "tts",
+    "refAudio": "assets/inputs/voice/en-us-male-narrator.wav",
+    "refText": "Here's a quick one for you. Save this, because you'll want it the next time your AI credits run out.",
+    "language": "english",
+    "seed": 1,
+    "gap": 0.12,
+    "volume": 1
+  }
+}
