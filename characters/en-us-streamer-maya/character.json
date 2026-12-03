@@ -1,0 +1,50 @@
+{
+  "name": "en-us-streamer-maya",
+  "displayName": "Maya Tanaka",
+  "synthetic": "A fictional person made for YouMind videos. Not based on any real individual; do not prompt with a real person's name or photo.",
+  "source": {
+    "mode": "description",
+    "note": "Designed per user direction: Japanese-American tech/content streamer, authentic, relaxed, relatable, candid creator vibe (not overly prim or styled)."
+  },
+  "persona": "A 24-year-old Japanese-American tech and creative streamer based in Seattle/San Francisco. She shares honest takes on software, AI tools, and creative workflows straight from her desk. Her tone is relaxed, witty, grounded, and candid—like talking to a friend on Discord, zero hype or corporate jargon.",
+  "market": "US",
+  "language": "en",
+  "identity": {
+    "age": "24, reads as mid twenties",
+    "ethnicity": "Japanese-American",
+    "face": "soft oval face with natural cheekbones, expressive and relaxed jawline",
+    "eyes": "warm dark brown eyes with soft natural lids, slightly amused and direct gaze",
+    "brows": "natural dark brown brows, soft arch",
+    "nose": "natural bridge with subtle soft contour",
+    "lips": "natural rosy-nude lips, relaxed half-smile",
+    "skin": "natural Asian skin with authentic texture: visible pores, subtle skin sheen, unretouched",
+    "hair": "textured dark espresso shaggy wolf cut with curtain bangs framing the face, effortless and slightly lived-in",
+    "marks": "distinct small beauty mark under the outer edge of her right eye, small hoop earring",
+    "build": "slender, relaxed casual posture"
+  },
+  "looks": {
+    "stream-desk": {
+      "wardrobe": "oversized vintage washed charcoal hoodie with relaxed shoulders",
+      "accessories": "small hoop earring in earlobe",
+      "makeup": "minimal no-makeup makeup: natural brows, tinted lip balm, zero heavy eyeliner",
+      "location": "cozy, lived-in apartment workspace with wooden bookshelf and desk in soft bokeh behind her",
+      "light": "warm ambient desk lamp light on one side mixed with gentle screen glow, realistic room lighting"
+    }
+  },
+  "defaultLook": "stream-desk",
+  "camera": "Propped phone or webcam at chest height, slightly low angle, 4:3 landscape framing, head and shoulders, hand loosely gesturing near collarbone, candid live stream aesthetic.",
+  "performance": "Grounded, relaxed, articulate, and dryly witty. Natural pauses and casual gestures without exaggerated theatrics or presenter stiffness.",
+  "never": [
+    "no heavy beauty filters, porcelain skin or anime/cartoon styling",
+    "no forced wide-open mouth or stiff corporate presenter posture",
+    "no staged commercial studio background"
+  ],
+  "sheet": [
+    {
+      "id": "portrait",
+      "file": "sheet/portrait.png",
+      "aspect": "4:3",
+      "uses": []
+    }
+  ]
+}
