@@ -198,19 +198,30 @@ pnpm tts --jobs /絕對路徑/旁白.json --ref-audio /絕對路徑/我的聲音
 - **輸出：** 24 kHz 單聲道，副檔名決定格式（`.wav`、`.mp3`、`.flac`）。
 - **重跑：** 一句念到 `--max-seconds`（預設 30 秒）通常代表模型在亂念，會自動重抽最多 `--tries` 次（預設 3）。`--seed` 讓結果可重現。
 
-## 用 YouMind CLI 產生影片與音訊
+## 直接呼叫 AI 模型產生圖片、影片與音訊
 
-`@youmind-ai/cli`（root devDependency，固定 0.0.7）用 YouMind OpenAPI 呼叫 Seedance、ElevenLabs 這類影片／音訊生成。需要 `YOUMIND_API_KEY` 環境變數（或 `--api-key`）。
+在 **YouMind 桌面端**使用 Agent 直接呼叫圖片生成、Seedance、ElevenLabs 等模型工具，生成素材後下載到
+`templates/<模板>/assets/inputs/`，再交給現有模板建置與渲染。這些工具使用登入帳號的權限與額度，
+可能消耗點數；不需要安裝 CLI 或設定 `YOUMIND_API_KEY`。這是 Agent 工具呼叫，不是可在 Node.js
+內直接 import 的模型 SDK，也不是供應商的獨立 API 整合。
 
-OpenAPI 沒有直接叫 Seedance 或 ElevenLabs 的端點：生成是透過 `createChat` 交給 YouMind AI 執行，產出的檔案再用 `download` 取得 CDN 下載網址。
+**若你使用的不是 YouMind 桌面端，請先到 [官網下載](https://youmind.com/overview)，安裝並登入後繼續。**
+本機模板編輯與渲染仍可獨立使用；雲端生成需要當前桌面端提供相應工具。
 
-```sh
-pnpm youmind search                 # 列出所有 API
-pnpm youmind info createChat        # 查看參數
-pnpm youmind call createChat --message "用 Seedance 生成一段 5 秒的直式影片：……"
-pnpm youmind call listMessages --chatId <chat-id>   # 找出產生的檔案 ID
-pnpm youmind call download --id <file-id>           # 取得 downloadUrl
-```
+例如，直接告訴 Agent：
+
+> 用 Seedance 生成 8 秒、9:16 的影片：橘貓坐在雨後的便利商店門口，鏡頭慢慢推近。
+> 下載到 prompt-recipe 的 assets/inputs/，作為 result 素材。
+
+> 用 ElevenLabs 將「Stop collecting ideas. Start making something with them.」生成英文男聲配音。
+> 使用可用的現成聲線，下載到 prompt-recipe 的 assets/inputs/，設定為 voice.file。
+
+圖片也可直接要求 Agent：
+
+> 生成一張 16:9 的產品發佈背景：深藍漸層與柔和光點，中央留白，不要文字。
+> 下載到選定模板的 assets/inputs/，依模板的圖片欄位接入。
+
+具體圖片生成／編輯參數、聲線選擇、任務等待與素材接入方式，見 [模型呼叫指南](tools/youmind/README.md)。
 
 ## 常用指令
 

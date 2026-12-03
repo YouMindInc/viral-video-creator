@@ -23,6 +23,23 @@ into a terminal, or edits a file.
 
 ---
 
+## AI image, video and audio generation
+
+Use the model tools exposed by the current YouMind desktop session directly. Read
+[tools/youmind/README.md](tools/youmind/README.md) before generating assets. Do not install or invoke
+YouMind CLI, create a chat to delegate generation, or ask for a YouMind API key.
+
+Check the client context first. When the user is not using YouMind desktop, tell them:
+「AI 圖片、影片與音訊生成需要 YouMind 桌面端，請到 https://youmind.com/overview 下載並登入後繼續。」
+If the client type is unknown, do not infer desktop access from the operating system or repository path.
+Explain that these model tools require YouMind desktop and provide the same download link. If desktop
+is confirmed but the required tool is missing, report the missing capability. Continue independent local
+editing/rendering work; never claim a model job was submitted without a returned job ID.
+
+Keep local TTS as the default unless the user requests a cloud model. For requested Seedance or ElevenLabs,
+use the corresponding tool and preserve that model choice. Download completed assets into the selected
+template's gitignored `assets/inputs/` and connect their paths to the template configuration.
+
 ## The flow
 
 1. **Ask for material.** Send the checklist in section 1, once. Follow up only if a *required* item is missing.
@@ -668,7 +685,6 @@ the template. The ProRes file is about 30 MB per second; `pnpm clean:editorial-e
 | `templates/editorial-explainer/assets/persona/` | Cutout layers (`sam2-<hash>.webm`), `prepared.json`, `sam2-tests/`. |
 | `renders/editorial-explainer/<timestamp>-<id>/` | One folder per run: `job.json`, `render.log`, `template.json`, `preview/`, and `video.mp4` for a final render. Gitignored. |
 | `tools/sam2/` | SAM2 Core ML person cutout. |
-| `pnpm youmind` | YouMind CLI (`@youmind-ai/cli`) for AI video and audio generation (Seedance, ElevenLabs, …). There is no direct endpoint for them: run `pnpm youmind call createChat --message "<what to generate, naming the model>"`, read the result with `listMessages --chatId`, then `download --id` for the CDN URL. Needs `YOUMIND_API_KEY`. |
 | `scripts/setup.mjs` | Installs and checks every dependency. |
 
 ## Cleaning up
