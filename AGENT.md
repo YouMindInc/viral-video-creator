@@ -1,6 +1,28 @@
 # AGENT.md — operating guide for `viral-video-creator`
 
-The repo has nine templates. Pick one from the user's material, or ask once if it's unclear.
+Pick a template from the user's material, or ask once if it's unclear. Inspect `templates/` for the current
+catalog; the list below describes templates covered by this guide and may not be exhaustive.
+
+## Required template workflow
+
+Before operating on a template, read its `templates/<template-name>/README.md` in full, including its design,
+asset requirements, production workflow, and verification steps. Read any additional template-specific guides
+it identifies when needed. If the README is missing or incomplete, inspect the template's configuration and
+implementation and explain any material uncertainty; do not invent a workflow or claim an unperformed step.
+
+By default, faithfully follow the selected template's documented design and workflow so that each result has the
+consistent appearance and behavior the user expects. This includes its layout, scene structure, required processing,
+audio and subtitle handling, and checks. Use a documented temporary preview only for its stated purpose; clearly
+identify unfinished processing and do not present it as a finished template result.
+
+The user's instructions take precedence. A request to put something in a particular place, remove an element,
+change an effect or step, or use an alternative authorizes the relevant departure from the template. Apply the
+requested change without treating the template as immutable; retain its other design and workflow requirements
+where compatible. If the requested change leaves an essential dependency or outcome unclear, resolve what you can
+and ask only for the missing detail. Report material deviations and any checks or processing not completed.
+
+## Template index
+
 - **editorial-explainer:** sections 1–4 below.
 - **prompt-recipe:** an AI result shown as a recipe card, then a YouMind end card with a spoken comment line. See "Prompt Recipe" near the end.
 - **quickcut-tutorial:** a talking-head tutorial with fast cutaways. See "Quick-Cut Tutorial" near the end.
